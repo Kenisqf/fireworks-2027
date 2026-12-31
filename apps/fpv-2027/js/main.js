@@ -16,7 +16,6 @@ import { FPVDroneDirector } from './fpvFlight.js';
 import { CinemaPhotoMontage } from './photoMontage.js';
 import { MusicBeatEngine } from './audio.js';
 import { HandGestureController } from './gestures.js';
-import { loadPhotos } from './photoStore.js'; // [合集增强] 手机端照片本机记忆（IndexedDB）
 
 const SUBTITLES = [
   { t: 0.0, cn: '跨年的烟火', en: "New Year's fireworks" },
@@ -246,7 +245,6 @@ class FPVFireworksApp {
       lblPhotosToggleCn: document.getElementById('lbl-photos-toggle-cn'),
       lblPhotosToggleEn: document.getElementById('lbl-photos-toggle-en'),
       btnPhotos: document.getElementById('btn-photos'),
-      btnPhotosReset: document.getElementById('btn-photos-reset'),
       inpPhotos: document.getElementById('inp-photos'),
       btnGesture: document.getElementById('btn-gesture'),
       btnMute: document.getElementById('btn-mute'),
@@ -338,35 +336,11 @@ class FPVFireworksApp {
           this.montage.setEnabled(true);
           syncPhotosToggleUI(true);
         }
-        const n = Math.min(24, this.montage.urls.length);
-        this._showStatus(`已插入 ${n} 张照片，已存在本机 · ${n} Photos Inserted`);
+        const n = Math.min(24, files.length);
+        this._showStatus(`已替换 ${n} 张照片 · ${n} Photos Loaded`);
       }
       e.target.value = '';
     });
-
-    // [合集增强] 「恢复默认照片」：清掉自定义照片与本机记忆，回到 12 张占位图
-    if (this.el.btnPhotosReset) {
-      this.el.btnPhotosReset.addEventListener('click', () => {
-        setPhotoMenuOpen(false);
-        this.montage.resetToDefault();
-        if (!this.montage.enabled) {
-          this.montage.setEnabled(true);
-          syncPhotosToggleUI(true);
-        }
-        this._showStatus('已恢复默认占位照片 · Defaults Restored');
-      });
-    }
-
-    // [合集增强] 启动时从本机仓库（IndexedDB）恢复上次在手机上插入的照片
-    loadPhotos().then((saved) => {
-      if (saved && saved.length && this.montage.setPhotosFromBlobs(saved)) {
-        if (!this.montage.enabled) {
-          this.montage.setEnabled(true);
-          syncPhotosToggleUI(true);
-        }
-        this._showStatus(`已恢复上次插入的 ${Math.min(24, saved.length)} 张照片 · Saved Photos Restored`);
-      }
-    }).catch(() => {});
 
     this.el.btnGesture.addEventListener('click', async () => {
       this._tryStartMusic(true);

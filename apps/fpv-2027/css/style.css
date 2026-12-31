@@ -907,25 +907,3 @@ body.pure-mode.pure-pip-on #gesture-pip.active {
     height: 84px;
   }
 }
-
-/* [合集增强] 手机端选图：不用 display:none（个别手机浏览器对 display:none 的 file input 调不起相册），
-   改为移到屏幕外的「视觉隐藏」，点「换照片」时依然能正常打开手机相册 / 拍照 */
-#inp-photos {
-  position: fixed;
-  left: -9999px;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* [合集增强] 照片菜单加了一项「恢复默认照片」，手机上按钮留够点击高度 */
-@media (max-width: 760px) {
-  .dock-popover {
-    min-width: 168px;
-  }
-  .popover-item {
-    padding: 9px 11px;
-  }
-}
