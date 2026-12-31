@@ -3,6 +3,11 @@
 // Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
 // Repo: https://github.com/cccwinp/flight-to-2027
 // Non-commercial use only. Keep author attribution & LICENSE notice intact.
+//
+// [合集增强] 手机端「直接插入手机照片」支持：
+//   · 选好的照片压缩后存入本机 IndexedDB（photoStore.js），刷新 / 下次打开自动恢复；
+//   · 弹层里新增「恢复默认照片」，一键清掉自定义照片回到 12 张占位图。
+import { savePhotos, clearPhotos } from './photoStore.js';
 
 // ZERO-LATENCY, METRONOME-ACCURATE BEAT-GRID PHOTO FLASH MONTAGE (`15.71s -> 24.29s`)
 // Locked directly to the exact 125.85 BPM (`0.4766s`/beat) waveform grid & original reference video cuts!
@@ -220,13 +225,14 @@ function computeFramePosition(pt, frameAspect) {
 
 // Lightweight client-side photo compressor for user uploads (max 1280px long-edge, JPEG 0.85)
 // Prevents 12MP–48MP phone originals from spiking RAM or lagging rapid beat-cut transitions!
+// 返回压缩后的 Blob（失败时退回原始 File），方便同时用于显示与 IndexedDB 持久化。
 async function compressUploadedPhoto(file, maxSide = 1280, quality = 0.85) {
   try {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
     if (scale >= 0.99 && file.size <= 350 * 1024) {
       bmp.close();
-      return URL.createObjectURL(file);
+      return file;
     }
     const w = Math.max(1, Math.round(bmp.width * scale));
     const h = Math.max(1, Math.round(bmp.height * scale));
@@ -237,9 +243,9 @@ async function compressUploadedPhoto(file, maxSide = 1280, quality = 0.85) {
     ctx.drawImage(bmp, 0, 0, w, h);
     bmp.close();
     const blob = await new Promise((resolve) => cvs.toBlob(resolve, 'image/jpeg', quality));
-    return blob ? URL.createObjectURL(blob) : URL.createObjectURL(file);
+    return blob || file;
   } catch {
-    return URL.createObjectURL(file);
+    return file;
   }
 }
 
@@ -654,12 +660,35 @@ export class CinemaPhotoMontage {
   async replaceAllPhotos(files) {
     const list = Array.from(files || []).slice(0, 24);
     if (list.length === 0) return;
+    // 手机相册里的大图先在本机压缩成 ≤1280px 的 JPEG，再显示 + 存入本机仓库
+    const blobs = (await Promise.all(list.map((f) => compressUploadedPhoto(f)))).filter(Boolean);
+    if (blobs.length === 0) return;
+    this._applyUrls(blobs.map((b) => URL.createObjectURL(b)));
+    savePhotos(blobs); // 异步保存，不阻塞当下卡点；失败（如无痕模式）也不影响播放
+  }
+
+  // 统一替换照片栈（先回收旧 blob URL，再重建 DOM 预加载栈）
+  _applyUrls(urls) {
     this.urls.forEach((u) => {
       if (u.startsWith('blob:')) URL.revokeObjectURL(u);
     });
-    this.urls = await Promise.all(list.map((f) => compressUploadedPhoto(f)));
+    this.urls = urls;
     this._buildImageStack();
     this.activeCutIdx = -1;
+  }
+
+  // 启动时：从本机仓库恢复上次在手机上选的照片
+  setPhotosFromBlobs(blobs) {
+    const list = Array.from(blobs || []).filter(Boolean).slice(0, 24);
+    if (list.length === 0) return false;
+    this._applyUrls(list.map((b) => URL.createObjectURL(b)));
+    return true;
+  }
+
+  // 「恢复默认照片」：回到 12 张占位图，并清掉本机保存的照片
+  resetToDefault() {
+    this._applyUrls([...DEFAULT_PHOTO_URLS]);
+    clearPhotos();
   }
 
   reset() {

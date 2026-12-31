@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05061a">
+  <title>我的照片烟花 · 用手机里的照片当夜空 · Grand Fireworks</title>
+  <meta name="description" content="把手机相册里的照片插进来当跨年夜空，金鱼烟花和盛典烟花就在你的照片上绽放。手机可直接打开、直接选图，照片只存在本机。">
+  <link rel="stylesheet" href="example.css">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #03041a; }
+    body {
+      background:
+        radial-gradient(120% 70% at 50% 108%, rgba(255, 150, 40, .22), transparent 60%),
+        radial-gradient(90% 60% at 20% 0%, rgba(60, 80, 200, .20), transparent 65%),
+        linear-gradient(#03041a 0%, #070b2a 55%, #131033 100%);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pf-top {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none; padding-top: env(safe-area-inset-top, 0px);
+    }
+    .pf-top > * { pointer-events: auto; }
+    .pf-pill {
+      appearance: none; -webkit-appearance: none; border: 1px solid rgba(255, 210, 120, .45); cursor: pointer;
+      background: rgba(8, 10, 32, .62); color: #ffe9b8;
+      font: 600 13px/1 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: .04em;
+      padding: 10px 14px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      transition: background .2s, border-color .2s, transform .1s, box-shadow .2s;
+      touch-action: manipulation;
+    }
+    .pf-pill:hover { background: rgba(30, 28, 70, .8); border-color: #ffd27a; }
+    .pf-pill:active { transform: scale(.96); }
+    .pf-pill[hidden] { display: none; }
+    .pf-pill--gold {
+      color: #241300; border-color: #ffd27a;
+      background: linear-gradient(135deg, #ffe6a8 0%, #ffc85a 48%, #ff9a3c 100%);
+      box-shadow: 0 8px 26px -8px rgba(255, 170, 70, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
+      font-weight: 700;
+    }
+    .pf-pill--gold:hover { background: linear-gradient(135deg, #fff0c4 0%, #ffd372 48%, #ffab55 100%); }
+    .pf-sound[aria-pressed="true"] { background: rgba(255, 190, 90, .92); color: #241300; border-color: #ffd27a; }
+
+    .pf-title {
+      position: fixed; left: 0; right: 0; top: 12vh; z-index: 10; text-align: center;
+      pointer-events: none; user-select: none; padding: 0 16px;
+      transition: opacity 1.2s ease;
+    }
+    .pf-title h1 {
+      margin: 0; font-weight: 800; letter-spacing: .16em; text-indent: .16em;
+      font-size: clamp(26px, 6.4vw, 56px);
+      background: linear-gradient(180deg, #fff6d8 0%, #ffd272 48%, #ff8a3c 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 170, 60, .45));
+    }
+    .pf-title p {
+      margin: 10px 0 0; color: rgba(235, 228, 255, .72);
+      font-size: clamp(12px, 2.8vw, 15px); letter-spacing: .28em; text-indent: .28em;
+    }
+    .pf-title.is-dim { opacity: .42; }
+
+    /* 还没插照片时的引导卡片 */
+    .pf-empty {
+      position: fixed; left: 0; right: 0; top: 44%; z-index: 12; transform: translateY(-50%);
+      display: flex; justify-content: center; padding: 0 18px; pointer-events: none;
+      transition: opacity .5s ease;
+    }
+    .pf-empty[hidden] { display: none; }
+    .pf-empty__card {
+      max-width: 380px; text-align: center; padding: 16px 20px 18px; border-radius: 20px;
+      background: rgba(5, 7, 26, .58); border: 1px dashed rgba(255, 210, 122, .55);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      box-shadow: 0 18px 50px -20px rgba(0, 0, 0, .8);
+    }
+    .pf-empty__icon { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+    .pf-empty__t { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: #ffe9b8; letter-spacing: .06em; }
+    .pf-empty__d { margin: 0; font-size: 12.5px; line-height: 1.7; color: rgba(235, 228, 255, .74); }
+    .pf-empty__d strong { color: #ffd27a; font-weight: 700; }
+
+    .pf-bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+    }
+    .pf-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .pf-bottom > *, .pf-btns > * { pointer-events: auto; }
+    .pf-mode.is-on {
+      background: rgba(255, 190, 90, .92); color: #241300; border-color: #ffd27a; font-weight: 700;
+    }
+    .pf-hint {
+      text-align: center; color: rgba(255, 255, 255, .5);
+      font-size: 12px; letter-spacing: .1em; user-select: none;
+    }
+    .pf-credit {
+      text-align: center; font: 400 10px/1.2 system-ui, sans-serif;
+      color: rgba(255, 255, 255, .32); user-select: none;
+    }
+    .pf-credit a { color: rgba(255, 255, 255, .36); text-decoration: none; }
+    @media (max-height: 520px) {
+      .pf-title { top: 9vh; }
+      .pf-empty { top: 40%; }
+      .pf-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pf-top">
+    <a class="pf-pill" href="../../index.html">← 返回合集</a>
+    <button class="pf-pill pf-sound" id="sound-btn" type="button" aria-pressed="false">🔊 开启声音</button>
+  </div>
+
+  <div class="pf-title" id="title">
+    <h1>我的照片烟花</h1>
+    <p>YOUR PHOTO · YOUR SKY</p>
+  </div>
+
+  <div class="pf-empty" id="pf-empty">
+    <div class="pf-empty__card">
+      <div class="pf-empty__icon">🖼️</div>
+      <p class="pf-empty__t">还没有照片</p>
+      <p class="pf-empty__d">点下面的「📷 插入手机照片」，从相册选 1～12 张，<br>烟花就会在<strong>你的照片</strong>上绽放，刷新也还在</p>
+    </div>
+  </div>
+
+  <div class="pf-bottom">
+    <div class="pf-hint" id="hint">点屏幕任意处，手动再放一朵</div>
+    <div class="pf-btns">
+      <button class="pf-pill pf-pill--gold" id="pf-pick" type="button">📷 插入手机照片</button>
+      <button class="pf-pill" id="pf-clear" type="button" hidden>✕ 移除照片</button>
+    </div>
+    <div class="pf-btns">
+      <button class="pf-pill pf-mode is-on" id="mode-mix" type="button">金鱼＋群花</button>
+      <button class="pf-pill pf-mode" id="mode-fish" type="button">金鱼专场</button>
+      <button class="pf-pill pf-mode" id="mode-finale" type="button">压轴齐放</button>
+    </div>
+    <div class="pf-credit">
+      Grand Fireworks JS · <a href="https://github.com/travisjmac/grand-fireworks-js" target="_blank" rel="noopener">Travis MacDonald</a>（MIT）
+    </div>
+  </div>
+
+  <script src="../dist/GrandFireworks.min.js"></script>
+  <!-- 照片当夜空：手机相册插图 + 本机保存（不生成悬浮按钮，由本页按钮调用 GFSky） -->
+  <script src="photo-sky.js" data-floating="0"></script>
+  <script>
+    (function () {
+      var GFSky = window.GFSky || { pick: function () {}, clear: function () {}, onChange: function () {}, count: function () { return 0; } };
+
+      var CONFIGS = {
+        mix: {
+          single: null,
+          show: { enabledTypes: ['dragon_fish', 'grand_peony', 'imperial_chrysanthemum', 'weeping_willow', 'golden_brocade'], intensity: 0.9, openingSalvo: 5, launchSpread: 0.85 }
+        },
+        fish: {
+          single: 'dragon_fish',
+          show: { enabledTypes: ['dragon_fish'], intensity: 0.9, openingSalvo: 3, launchSpread: 0.8 }
+        },
+        finale: {
+          single: null,
+          show: { enabledTypes: ['dragon_fish', 'grand_peony', 'imperial_chrysanthemum', 'weeping_willow', 'golden_brocade', 'crown_jewel'], intensity: 1.6, openingSalvo: 12, grandFinaleShellChance: 0.3 }
+        }
+      };
+
+      var fireworks = null;
+      var soundOn = false;
+      var singleType = null;
+      var soundBtn = document.getElementById('sound-btn');
+      var title = document.getElementById('title');
+      var hint = document.getElementById('hint');
+      var emptyEl = document.getElementById('pf-empty');
+      var pickBtn = document.getElementById('pf-pick');
+      var clearBtn = document.getElementById('pf-clear');
+      var modeBtns = {
+        mix: document.getElementById('mode-mix'),
+        fish: document.getElementById('mode-fish'),
+        finale: document.getElementById('mode-finale')
+      };
+
+      function start(mode) {
+        var cfg = CONFIGS[mode] || CONFIGS.mix;
+        singleType = cfg.single;
+        try { if (fireworks) fireworks.destroy(); } catch (e) {}
+        fireworks = new GrandFireworks({
+          autoStart: false,
+          performance: { preset: 'high', adaptive: true },
+          show: cfg.show
+        });
+        fireworks.start();
+        if (soundOn) fireworks.enableSound();
+        Object.keys(modeBtns).forEach(function (k) {
+          modeBtns[k].classList.toggle('is-on', k === mode);
+        });
+      }
+
+      start('mix');
+
+      // 标题亮几秒后自动淡一点，把夜空留给烟花
+      setTimeout(function () { title.classList.add('is-dim'); }, 5200);
+
+      soundBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        if (soundOn) fireworks.enableSound(); else fireworks.disableSound();
+        soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        soundBtn.textContent = soundOn ? '🔊 声音已开' : '🔇 开启声音';
+      });
+
+      Object.keys(modeBtns).forEach(function (k) {
+        modeBtns[k].addEventListener('click', function () { start(k); });
+      });
+
+      // 插入 / 移除照片（手机相册 / 拍照）
+      pickBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); GFSky.pick(); });
+      clearBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); GFSky.clear(); });
+
+      GFSky.onChange(function (n) {
+        pickBtn.textContent = n ? '📷 换照片（' + n + ' 张）' : '📷 插入手机照片';
+        clearBtn.hidden = !n;
+        emptyEl.hidden = n > 0;
+        hint.textContent = n
+          ? (n > 1 ? '你的 ' + n + ' 张照片在轮流当夜空 · 点屏幕任意处再放一朵' : '你的照片就是今晚的夜空 · 点屏幕任意处再放一朵')
+          : '点屏幕任意处，手动再放一朵';
+        if (n > 0) title.classList.add('is-dim');
+      });
+
+      // 点击画面空白处，手动再放一朵烟花
+      document.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('a,button,.pf-top,.pf-bottom,.pf-empty')) return;
+        try {
+          var frac = Math.min(0.92, Math.max(0.08, e.clientX / innerWidth));
+          var opts = {};
+          if (fireworks.worldWidth) opts.x = fireworks.worldWidth * frac;
+          if (singleType) opts.type = singleType;
+          fireworks.launch(opts);
+        } catch (err) {}
+        title.classList.add('is-dim');
+      });
+
+      addEventListener('pagehide', function () { try { if (fireworks) fireworks.destroy(); } catch (e) {} });
+    })();
+  </script>
+</body>
+</html>
