@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05061a">
+  <title>金鱼烟花专场 · Grand Fireworks</title>
+  <meta name="description" content="Grand Fireworks JS 金龙鱼（dragon_fish）烟花专场，献给 2027 跨年。">
+  <link rel="stylesheet" href="example.css">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #05061a; }
+    body {
+      background:
+        radial-gradient(120% 70% at 50% 108%, rgba(255, 150, 40, .22), transparent 60%),
+        radial-gradient(90% 60% at 20% 0%, rgba(60, 80, 200, .20), transparent 65%),
+        linear-gradient(#03041a 0%, #070b2a 55%, #131033 100%);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .back-row { z-index: 30; }
+    .gf-top {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      pointer-events: none;
+    }
+    .gf-top > * { pointer-events: auto; }
+    .gf-pill {
+      appearance: none; border: 1px solid rgba(255, 210, 120, .45); cursor: pointer;
+      background: rgba(8, 10, 32, .62); color: #ffe9b8;
+      font: 600 13px/1 system-ui, sans-serif; letter-spacing: .04em;
+      padding: 10px 14px; border-radius: 999px; text-decoration: none;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      transition: background .2s, border-color .2s, transform .1s;
+    }
+    .gf-pill:hover { background: rgba(30, 28, 70, .8); border-color: #ffd27a; }
+    .gf-pill:active { transform: scale(.96); }
+    .gf-title {
+      position: fixed; left: 0; right: 0; top: 15vh; z-index: 10; text-align: center;
+      pointer-events: none; user-select: none; padding: 0 16px;
+      transition: opacity 1.2s ease;
+    }
+    .gf-title h1 {
+      margin: 0; font-weight: 800; letter-spacing: .16em; text-indent: .16em;
+      font-size: clamp(26px, 6.4vw, 56px);
+      background: linear-gradient(180deg, #fff6d8 0%, #ffd272 48%, #ff8a3c 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 170, 60, .45));
+    }
+    .gf-title p {
+      margin: 10px 0 0; color: rgba(235, 228, 255, .72);
+      font-size: clamp(12px, 2.8vw, 15px); letter-spacing: .28em; text-indent: .28em;
+    }
+    .gf-title.is-dim { opacity: .42; }
+    .gf-bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px 12px calc(10px + env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+    .gf-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .gf-bottom > * , .gf-btns > * { pointer-events: auto; }
+    .gf-hint {
+      text-align: center; color: rgba(255, 255, 255, .46);
+      font-size: 12px; letter-spacing: .1em; user-select: none;
+    }
+    .gf-credit {
+      text-align: center; font: 400 10px/1.2 system-ui, sans-serif;
+      color: rgba(255, 255, 255, .32); user-select: none;
+    }
+    .gf-credit a { color: rgba(255, 255, 255, .36); text-decoration: none; }
+    .gf-sound[aria-pressed="true"] { background: rgba(255, 190, 90, .92); color: #241300; border-color: #ffd27a; }
+    @media (max-height: 460px) {
+      .gf-title { top: 12vh; }
+      .gf-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gf-top">
+    <a class="gf-pill" href="../../index.html">← 返回合集</a>
+    <button class="gf-pill gf-sound" id="sound-btn" type="button" aria-pressed="false">🔊 开启声音</button>
+  </div>
+
+  <div class="gf-title" id="title">
+    <h1>金鱼烟花专场</h1>
+    <p>金龙鱼 · DRAGON FISH</p>
+  </div>
+
+  <div class="gf-bottom">
+    <div class="gf-hint" id="hint">点击屏幕任意处，即刻手动再放一朵</div>
+    <div class="gf-btns">
+      <button class="gf-pill" id="mode-fish" type="button">金鱼专场</button>
+      <button class="gf-pill" id="mode-mix" type="button">金鱼＋群花</button>
+      <button class="gf-pill" id="mode-finale" type="button">压轴齐放</button>
+    </div>
+    <div class="gf-credit">
+      Grand Fireworks JS · <a href="https://github.com/travisjmac/grand-fireworks-js" target="_blank" rel="noopener">Travis MacDonald</a>（MIT）
+    </div>
+  </div>
+
+  <script src="../dist/GrandFireworks.min.js"></script>
+  <script>
+    (function () {
+      var fireworks = new GrandFireworks({
+        autoStart: false,
+        performance: { preset: 'high', adaptive: true },
+        show: { enabledTypes: ['dragon_fish'], intensity: 0.85, openingSalvo: 3, launchSpread: 0.8 }
+      });
+      fireworks.start();
+
+      var soundOn = false;
+      var soundBtn = document.getElementById('sound-btn');
+
+      // 标题先亮几秒，随后自动淡一点，把夜空留给烟花
+      var title = document.getElementById('title');
+      setTimeout(function () { title.classList.add('is-dim'); }, 5200);
+
+      soundBtn.addEventListener('click', function () {
+        soundOn = !soundOn;
+        if (soundOn) fireworks.enableSound(); else fireworks.disableSound();
+        soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+        soundBtn.textContent = soundOn ? '🔊 声音已开' : '🔇 开启声音';
+      });
+
+      function restart(patch, single) {
+        try { fireworks.destroy(); } catch (e) {}
+        fireworks = new GrandFireworks(Object.assign({
+          autoStart: false,
+          performance: { preset: 'high', adaptive: true }
+        }, patch));
+        fireworks.start();
+        if (soundOn) fireworks.enableSound();
+        singleType = single || null;
+      }
+
+      document.getElementById('mode-fish').addEventListener('click', function () {
+        restart({ show: { enabledTypes: ['dragon_fish'], intensity: 0.9, openingSalvo: 3, launchSpread: 0.8 } }, 'dragon_fish');
+      });
+      document.getElementById('mode-mix').addEventListener('click', function () {
+        restart({ show: { enabledTypes: ['dragon_fish', 'grand_peony', 'imperial_chrysanthemum', 'weeping_willow', 'golden_brocade'], intensity: 0.9, openingSalvo: 5 } });
+      });
+      document.getElementById('mode-finale').addEventListener('click', function () {
+        restart({ show: { enabledTypes: ['dragon_fish', 'grand_peony', 'imperial_chrysanthemum', 'weeping_willow', 'golden_brocade', 'crown_jewel'], intensity: 1.6, openingSalvo: 12, grandFinaleShellChance: 0.3 } });
+      });
+
+      // 点击画面空白处，手动再放一朵烟花（金鱼专场时固定为 dragon_fish）
+      var singleType = 'dragon_fish';
+      document.addEventListener('pointerdown', function (e) {
+        if (e.target.closest && e.target.closest('a,button,.gf-top,.gf-bottom')) return;
+        try {
+          var frac = Math.min(0.92, Math.max(0.08, e.clientX / innerWidth));
+          var opts = {};
+          if (fireworks.worldWidth) opts.x = fireworks.worldWidth * frac;
+          if (singleType) opts.type = singleType;
+          fireworks.launch(opts);
+        } catch (err) {}
+        title.classList.add('is-dim');
+      });
+
+      addEventListener('pagehide', function () { try { fireworks.destroy(); } catch (e) {} });
+    })();
+  </script>
+</body>
+</html>

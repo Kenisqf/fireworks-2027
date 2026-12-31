@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2027 跨年烟花夜 · 三场烟花秀，点开即放</title>
+  <meta name="description" content="2027 跨年烟花夜合集：无人机 FPV 跨年烟火大会、照片级 WebGL 烟花（含金鱼烟花专场）、点哪放哪的经典烟花模拟器。电脑手机都能直接打开，离线可用。">
+  <meta name="theme-color" content="#05061a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="跨年烟花夜">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --gold: #ffd27a;
+      --gold-2: #ffb347;
+      --orange: #ff7a3c;
+      --ink: #05061a;
+      --ink-2: #0a0d2b;
+      --text: #f4f1ff;
+      --muted: rgba(232, 228, 255, .66);
+      --line: rgba(255, 210, 122, .22);
+      --card: rgba(13, 16, 46, .70);
+      --sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+      background:
+        radial-gradient(90% 55% at 50% 108%, rgba(255, 132, 48, .20), transparent 62%),
+        radial-gradient(70% 45% at 12% -4%, rgba(72, 88, 220, .26), transparent 65%),
+        radial-gradient(60% 40% at 95% 4%, rgba(190, 70, 160, .14), transparent 62%),
+        linear-gradient(180deg, #03041a 0%, #060926 34%, #0b0c2c 68%, #140f2c 100%);
+      background-attachment: fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    /* 星点 */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .8;
+      background-image:
+        radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.8) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 46% 22%, rgba(255,244,214,.9) 50%, transparent 51%),
+        radial-gradient(1px 1px at 62% 6%, rgba(255,255,255,.7) 50%, transparent 51%),
+        radial-gradient(1.3px 1.3px at 78% 16%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 90% 30%, rgba(255,236,200,.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 8% 42%, rgba(255,255,255,.55) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 70% 40%, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 36% 52%, rgba(255,255,255,.5) 50%, transparent 51%),
+        radial-gradient(1.1px 1.1px at 86% 58%, rgba(255,240,200,.55) 50%, transparent 51%);
+      background-size: 100% 100%;
+      animation: twinkle 7s ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: .55; } to { opacity: .95; } }
+    #bgfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* 顶栏 */
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 18px 0 4px;
+    }
+    .brand {
+      display: inline-flex; align-items: baseline; gap: 8px; color: var(--text); text-decoration: none;
+      font-weight: 800; letter-spacing: .08em; font-size: 17px;
+    }
+    .brand b { font-weight: 800; background: linear-gradient(180deg, #fff6d8, #ffd272 55%, #ff9a4a); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: .04em; }
+    .top-chip {
+      font-size: 12px; color: var(--gold); border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 12px; background: rgba(8, 10, 32, .5); white-space: nowrap;
+    }
+
+    /* 首屏 */
+    .hero { padding: 52px 0 30px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 14px; font-size: 12px; letter-spacing: .34em; text-indent: .34em;
+      color: rgba(255, 210, 122, .78);
+    }
+    .hero h1 {
+      margin: 0; font-family: var(--serif); font-weight: 900;
+      font-size: clamp(46px, 9.4vw, 104px); line-height: 1.04; letter-spacing: .06em; text-indent: .06em;
+      background: linear-gradient(180deg, #fff9e3 6%, #ffe29a 40%, #ffb347 72%, #ff7a3c 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 26px rgba(255, 170, 70, .35));
+    }
+    .hero .sub-year {
+      display: block; font-family: var(--sans); font-weight: 800; letter-spacing: .32em; text-indent: .32em;
+      font-size: clamp(13px, 2.6vw, 18px); margin-top: 14px; color: rgba(255, 236, 200, .82);
+      -webkit-text-fill-color: currentColor;
+    }
+    .lead { max-width: 620px; margin: 18px auto 0; color: var(--muted); font-size: clamp(14px, 2.6vw, 17px); }
+    .hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .02em;
+      text-decoration: none; cursor: pointer; transition: transform .15s ease, box-shadow .25s ease, background .25s ease;
+      border: 1px solid transparent;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary {
+      color: #2a1400; background: linear-gradient(135deg, #ffe6a8 0%, #ffc85a 45%, #ff9a3c 100%);
+      box-shadow: 0 10px 34px -10px rgba(255, 170, 70, .65), inset 0 1px 0 rgba(255, 255, 255, .5);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 40px -8px rgba(255, 170, 70, .8), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    .btn-ghost { color: var(--gold); border-color: var(--line); background: rgba(10, 12, 36, .55); }
+    .btn-ghost:hover { background: rgba(30, 28, 72, .7); border-color: rgba(255, 210, 122, .5); }
+
+    /* 卡片区 */
+    section.shows { padding: 34px 0 8px; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .sec-head h2 { margin: 0; font-size: clamp(22px, 3.6vw, 30px); letter-spacing: .06em; }
+    .sec-head span { color: var(--muted); font-size: 13px; }
+
+    .cards { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 980px) { .cards { grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; } }
+
+    .card {
+      position: relative; display: flex; flex-direction: column; overflow: hidden;
+      padding: 26px 24px 24px; border-radius: 24px;
+      background: linear-gradient(165deg, rgba(28, 32, 80, .72) 0%, rgba(10, 12, 36, .86) 58%);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .06);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .card::before {
+      content: ""; position: absolute; left: 14%; right: 14%; top: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 220, 150, .9), transparent);
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(255, 210, 122, .45); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .95), 0 0 40px -18px rgba(255, 170, 70, .45); }
+    .card .num {
+      position: absolute; right: 16px; top: 2px; font-weight: 900; font-size: 92px; line-height: 1;
+      font-family: Georgia, serif; color: rgba(255, 210, 122, .09); letter-spacing: -.04em; pointer-events: none; user-select: none;
+    }
+    .card .kicker { font-size: 11.5px; letter-spacing: .26em; color: var(--gold); opacity: .9; margin: 0 0 8px; text-transform: uppercase; }
+    .card h3 { margin: 0; font-size: 22px; letter-spacing: .03em; line-height: 1.3; }
+    .card h3 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .02em; margin-top: 4px; }
+    .card p.desc { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
+    .tags li {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px; color: #ffe9c0;
+      background: rgba(255, 190, 90, .10); border: 1px solid rgba(255, 190, 90, .26); white-space: nowrap;
+    }
+    .sub-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .sub-links a {
+      font-size: 12.5px; text-decoration: none; color: var(--text); padding: 7px 11px; border-radius: 10px;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10); transition: background .2s, border-color .2s;
+    }
+    .sub-links a:hover { background: rgba(255, 200, 100, .14); border-color: rgba(255, 200, 100, .45); }
+    .sub-links a.hot { color: #ffdf9c; border-color: rgba(255, 200, 100, .42); background: rgba(255, 190, 90, .10); }
+    .card .cta { margin-top: auto; padding-top: 20px; }
+    .card .cta .btn { width: 100%; }
+    .card .who { margin: 12px 0 0; font-size: 11.5px; color: rgba(255, 255, 255, .42); line-height: 1.5; }
+    .card .who a { color: rgba(255, 225, 170, .6); text-decoration: none; }
+
+    /* 贴士 */
+    .tips { padding: 40px 0 10px; }
+    .tips-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .tips-grid { grid-template-columns: repeat(4, 1fr); } }
+    .tip {
+      border-radius: 16px; padding: 16px 16px 14px; background: rgba(12, 15, 44, .55);
+      border: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted);
+    }
+    .tip b { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; letter-spacing: .02em; }
+    .tip code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: #ffe2a8; word-break: break-all; }
+
+    /* 页脚 */
+    footer { padding: 38px 0 46px; color: rgba(255, 255, 255, .44); font-size: 12px; line-height: 1.8; }
+    footer .credits { border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 18px; }
+    footer p { margin: 0 0 6px; }
+    footer a { color: rgba(255, 225, 170, .62); text-decoration: none; }
+
+    @media (max-width: 520px) {
+      .hero { padding-top: 34px; }
+      .card { padding: 22px 18px 20px; border-radius: 20px; }
+      .card .num { font-size: 74px; right: 12px; }
+      .wrap { padding: 0 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      body::before { animation: none; }
+      .card, .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgfx" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./">🎆 跨年烟花夜 <b>2027</b></a>
+      <span class="top-chip">电脑 · 手机 都能直接看</span>
+    </header>
+
+    <section class="hero" id="top">
+      <p class="eyebrow">NEW YEAR'S EVE · 2026 → 2027</p>
+      <h1>跨年烟花夜<span class="sub-year">三场烟花秀 · 点开即放</span></h1>
+      <p class="lead">把跨年的夜空装进屏幕：一场是无人机第一视角的烟火大会，一场是照片级的花火大秀（还有金鱼烟花），一场是你点哪就放哪的经典烟花模拟器。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#shows">挑一场开始 ↓</a>
+        <a class="btn btn-ghost" href="apps/fpv-2027/">直接看无人机视角 →</a>
+      </div>
+    </section>
+
+    <section class="shows" id="shows">
+      <div class="sec-head">
+        <h2>选一场开始</h2>
+        <span>三个入口 · 互相独立 · 都支持手机竖屏 / 横屏</span>
+      </div>
+
+      <div class="cards">
+        <!-- 01 -->
+        <article class="card">
+          <span class="num">01</span>
+          <p class="kicker">DRONE · FPV SHOW</p>
+          <h3>飞越 2027<small>无人机第一视角 · 跨年烟火大会</small></h3>
+          <p class="desc">载入即自动开演：镜头贴着海面低空掠过、绕桥穿行、俯冲进入烟花中心，30 秒卡点大秀最后以 2027 和金色四尺玉压轴。点击屏幕就能放一朵，还能开手势、换自己的照片。</p>
+          <ul class="tags">
+            <li>🚁 无人机视角</li>
+            <li>🎆 多重视角穿越</li>
+            <li>🖐 手势互动</li>
+            <li>🖼 可换自己的照片</li>
+            <li>✨ 2027 压轴</li>
+          </ul>
+          <div class="cta"><a class="btn btn-primary" href="apps/fpv-2027/">进入飞行 →</a></div>
+          <p class="who">原作：吮指原味小p（<a href="https://github.com/cccwinp/flight-to-2027" target="_blank" rel="noopener">flight-to-2027</a> · CC BY-NC-SA 4.0）</p>
+        </article>
+
+        <!-- 02 -->
+        <article class="card">
+          <span class="num">02</span>
+          <p class="kicker">GRAND FIREWORKS · WEBGL</p>
+          <h3>盛典烟花<small>照片级 WebGL 烟花 · 15 种花型</small></h3>
+          <p class="desc">真·照片感的 WebGL 烟花引擎：长曝光光轨、星芒、爆闪与二次噼啪。15 种花型里就有你点名要的「金鱼烟花」，还有书法般的文字烟花和月夜电影场景。</p>
+          <ul class="tags">
+            <li>🐠 金鱼烟花</li>
+            <li>💥 15 种花型</li>
+            <li>🎨 8 套配色</li>
+            <li>🔤 文字烟花</li>
+            <li>🌙 月夜场景</li>
+          </ul>
+          <div class="sub-links">
+            <a class="hot" href="apps/grand-fireworks/examples/dragon-fish.html">金鱼烟花专场</a>
+            <a class="hot" href="apps/grand-fireworks/examples/moonlit-horizon.html">月夜地平线</a>
+            <a href="apps/grand-fireworks/examples/themes.html">配色主题</a>
+            <a href="apps/grand-fireworks/examples/default-show.html">自动大秀</a>
+            <a href="apps/grand-fireworks/examples/text-custom.html">写句祝福放上天</a>
+            <a href="apps/grand-fireworks/examples/guided-builder.html">自定义工作台</a>
+          </div>
+          <div class="cta"><a class="btn btn-primary" href="apps/grand-fireworks/examples/dragon-fish.html">看金鱼烟花 →</a></div>
+          <p class="who">原作：Travis MacDonald（<a href="https://github.com/travisjmac/grand-fireworks-js" target="_blank" rel="noopener">grand-fireworks-js</a> · MIT · 已本地化，无需外网）</p>
+        </article>
+
+        <!-- 03 -->
+        <article class="card">
+          <span class="num">03</span>
+          <p class="kicker">CLASSIC CANVAS · PLAYGROUND</p>
+          <h3>点哪放哪<small>经典烟花模拟器 · 12 种花弹</small></h3>
+          <p class="desc">最解压的一场：手指点屏幕上任意位置，就有一枚烟花升空炸开。菊花、柳树、马尾、十字裂变、荧光星……12 种花弹随便选，打开 Finale Mode 看连环齐射，还能开「长曝光快门」。</p>
+          <ul class="tags">
+            <li>👆 点哪放哪</li>
+            <li>🧨 12 种花弹</li>
+            <li>🎇 齐放 Finale</li>
+            <li>📷 长曝光</li>
+            <li>🔊 音效</li>
+          </ul>
+          <div class="cta"><a class="btn btn-primary" href="apps/shell-sim/">开始放烟花 →</a></div>
+          <p class="who">原作：Y1522（<a href="https://github.com/Y1522/Fireworks" target="_blank" rel="noopener">Y1522/Fireworks</a> · 已本地化依赖，仅供个人娱乐）</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="tips">
+      <div class="sec-head">
+        <h2>怎么玩</h2>
+        <span>不用装 App，不用登录</span>
+      </div>
+      <div class="tips-grid">
+        <div class="tip"><b>📱 手机直接打开</b><code>https://kenisqf.github.io/fireworks-2027/</code> 发到手机微信 / 浏览器即可；iOS 可「添加到主屏幕」，安卓可「添加到桌面」，之后像 App 一样一点就开。</div>
+        <div class="tip"><b>💻 电脑一键打开</b>双击桌面「跨年烟花」快捷方式，会自动起本地服务并打开本页；也可以直接双击合集文件夹里的「一键启动.bat」。</div>
+        <div class="tip"><b>🔊 关于声音</b>为了不吓到你，多数页面默认静音：进页面后点右上角的「开启声音 / 🔇 Sound」即可（浏览器要求必须由你亲手点一下才允许出声）。</div>
+        <div class="tip"><b>🖐 手势与照片</b>「飞越 2027」的手势识别需要摄像头授权，画面只在本机计算，不上传；照片快闪可点页面上的「照片」换成你自己的照片（只在本地生效）。</div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="credits">
+        <p><b>致谢与版权</b>（本页为非商业的个人分享合集，各作品版权归原作者所有）</p>
+        <p>· 「飞越 2027」flight-to-2027 by 吮指原味小p — <a href="https://github.com/cccwinp/flight-to-2027" target="_blank" rel="noopener">GitHub</a>，CC BY-NC-SA 4.0（保留署名、禁止商用、二次分发需同协议）</p>
+        <p>· 「盛典烟花」Grand Fireworks JS by Travis MacDonald — <a href="https://github.com/travisjmac/grand-fireworks-js" target="_blank" rel="noopener">GitHub</a>，MIT License</p>
+        <p>· 「点哪放哪」Fireworks by Y1522 — <a href="https://github.com/Y1522/Fireworks" target="_blank" rel="noopener">GitHub</a>（原仓库未声明许可证，此处仅作个人学习娱乐用途）</p>
+        <p>· 合集整理与部署：Kenisqf · 烟花图标为原创绘制 · 2027 跨年夜</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 首屏背景：轻量烟花（纯 canvas，无任何依赖），省电、可降级
+    (function () {
+      var canvas = document.getElementById('bgfx');
+      if (!canvas || !canvas.getContext) return;
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      var ctx = canvas.getContext('2d');
+      var W = 0, H = 0, DPR = 1;
+      var parts = [], last = 0, nextAt = 500;
+      var COLORS = ['#ffd27a', '#ffc25c', '#ff9d5c', '#fff1c9', '#9db8ff', '#ff9cb8', '#ffe6a8'];
+
+      function resize() {
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = canvas.width = Math.floor(innerWidth * DPR);
+        H = canvas.height = Math.floor(innerHeight * DPR);
+      }
+      resize();
+      addEventListener('resize', resize);
+
+      function burst(x, y, scale) {
+        if (parts.length > 1100) return;
+        var color = COLORS[(Math.random() * COLORS.length) | 0];
+        var color2 = COLORS[(Math.random() * COLORS.length) | 0];
+        var n = 42 + ((Math.random() * 26) | 0);
+        var base = Math.min(W, H) * 0.0072 * (scale || 1);
+        for (var i = 0; i < n; i++) {
+          var a = (Math.PI * 2 * i) / n + Math.random() * 0.25;
+          var v = base * (0.55 + Math.random() * 0.65);
+          parts.push({
+            x: x, y: y,
+            vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+            life: 1, decay: 0.0085 + Math.random() * 0.007,
+            r: (1.0 + Math.random() * 1.5) * DPR,
+            col: Math.random() < 0.72 ? color : color2
+          });
+        }
+      }
+
+      function frame(t) {
+        requestAnimationFrame(frame);
+        if (document.hidden) return;
+        var k = Math.min(2.4, (t - last) / 16.7 || 1);
+        last = t;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, 0.085 * k) + ')';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.x += p.vx * k; p.y += p.vy * k;
+          p.vx *= Math.pow(0.962, k); p.vy *= Math.pow(0.962, k);
+          p.vy += 0.028 * DPR * k;
+          p.life -= p.decay * k;
+          if (p.life <= 0) { parts.splice(i, 1); continue; }
+          ctx.globalAlpha = Math.max(0, p.life) * 0.9;
+          ctx.strokeStyle = p.col;
+          ctx.lineWidth = p.r * (0.5 + p.life * 0.5);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.x - p.vx * 2.6, p.y - p.vy * 2.6);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        var nearTop = (window.scrollY || 0) < innerHeight * 0.75;
+        if (nearTop && t > nextAt) {
+          burst(W * (0.12 + Math.random() * 0.76), H * (0.10 + Math.random() * 0.34), 0.8 + Math.random() * 0.5);
+          nextAt = t + 1300 + Math.random() * 1100;
+        }
+      }
+      requestAnimationFrame(frame);
+
+      // 在首屏点一下，也会在指尖放一朵
+      addEventListener('pointerdown', function (e) {
+        if (window.scrollY > innerHeight * 0.75) return;
+        burst(e.clientX * DPR, e.clientY * DPR, 1);
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

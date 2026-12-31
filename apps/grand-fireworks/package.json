@@ -1,0 +1,68 @@
+{
+  "name": "grand-fireworks-js",
+  "version": "1.11.1",
+  "description": "The best, most advanced, most powerful JavaScript fireworks ever made. Smooth as butter: WebGL 2, 15 shells, a 60fps high preset, 5,000 particles, text fireworks, and a Super Grand Finale. Zero dependencies.",
+  "main": "./GrandFireworks.js",
+  "types": "./index.d.ts",
+  "browser": "./dist/GrandFireworks.min.js",
+  "unpkg": "./dist/GrandFireworks.min.js",
+  "jsdelivr": "./dist/GrandFireworks.min.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./GrandFireworks.js",
+      "default": "./GrandFireworks.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "GrandFireworks.js",
+    "index.d.ts",
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "fireworks",
+    "webgl",
+    "canvas",
+    "animation",
+    "particles",
+    "celebration",
+    "pyrotechnics",
+    "special-effects",
+    "confetti",
+    "visualization"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/travisjmac/grand-fireworks-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/travisjmac/grand-fireworks-js/issues"
+  },
+  "homepage": "https://github.com/travisjmac/grand-fireworks-js#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/travisjmac"
+  },
+  "author": {
+    "name": "Travis MacDonald",
+    "email": "travisjmac@gmail.com",
+    "url": "http://travisandjoelyweareaperfect.fit/"
+  },
+  "scripts": {
+    "build": "node scripts/build-dist.js",
+    "test": "node tests/run-tests.js",
+    "typecheck": "tsc -p types/fixtures/tsconfig.json",
+    "prepublishOnly": "npm test && npm run build",
+    "build:angular": "node scripts/build-angular.js",
+    "build:solid": "node scripts/build-solid.js"
+  },
+  "devDependencies": {
+    "terser": "^5.49.0",
+    "typescript": "^5.9.3"
+  }
+}

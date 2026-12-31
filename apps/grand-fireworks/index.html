@@ -1,0 +1,959 @@
+<!doctype html><!--
+  Grand Fireworks JS v1.11.1
+  Created by Travis MacDonald
+  Created: July 15, 2026
+  Website: http://travisandjoelyweareaperfect.fit/
+  Repository: https://github.com/travisjmac/grand-fireworks-js
+--><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Travis MacDonald"><meta name="creator" content="Travis MacDonald"><meta name="application-name" content="Grand Fireworks JS"><meta name="description" content="The best, most advanced, most powerful JavaScript fireworks ever made. Smooth as butter. WebGL 2, 15 shells, 5,000 particles, a 60fps target."><meta name="keywords" content="JavaScript fireworks, WebGL fireworks, best fireworks library, most advanced fireworks, most powerful fireworks engine, canvas fireworks, text fireworks, tsParticles alternative for fireworks, Grand Fireworks JS"><meta name="version" content="1.11.1"><meta name="date" content="2026-10-03"><meta name="website" content="http://travisandjoelyweareaperfect.fit/"><meta name="repository" content="https://github.com/travisjmac/grand-fireworks-js"><meta property="og:type" content="website"><meta property="og:site_name" content="Grand Fireworks JS"><meta property="og:title" content="Grand Fireworks JS | The Most Powerful Fireworks Ever Made"><meta property="og:description" content="The best, most advanced, most powerful JavaScript fireworks ever made. Smooth as butter. WebGL 2, 15 shells, 5,000 particles, a 60fps target."><meta property="og:url" content="https://github.com/travisjmac/grand-fireworks-js"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Grand Fireworks JS | The Most Powerful Fireworks Ever Made"><meta name="twitter:description" content="The best, most advanced, most powerful JavaScript fireworks ever made. Smooth as butter. WebGL 2, 15 shells, 5,000 particles, a 60fps target."><link rel="author" href="http://travisandjoelyweareaperfect.fit/"><link rel="help" href="https://github.com/travisjmac/grand-fireworks-js"><title>Grand Fireworks JS | The Most Powerful Fireworks Ever Made</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="site-navigation.css"><script src="site-navigation.js" defer></script></head><body data-site-page="home" data-next-page="detailed-config-guide.html"><nav class="section-nav" data-section-nav aria-label="Documentation sections"><a href="#quick-start">Start</a><a href="#examples">Experiences</a><a href="#compare">Compare</a><a href="detailed-config-guide.html">Guide</a><a href="examples/guided-builder.html?mode=workbench">Workbench</a></nav><button type="button" id="scroll-fullscreen-btn" class="scroll-fullscreen-btn">🎬 Show Fullscreen</button><div id="page-content" class="page-content"><header><img id="site-logo" class="logo" src="assets/grand-fireworks-logo-mascot.png" alt="Grand Fireworks JS — Spark Your Creativity"><div id="hero-playground" class="hero-playground"><div id="hero-drag-handle" class="hero-drag-handle"><strong>Fireworks controls</strong><span class="handle-hint">Drag this bar in fullscreen</span><span class="handle-actions"><span class="handle-label">Controls:</span><button type="button" id="panel-collapse" class="handle-btn" aria-expanded="true" aria-controls="hero-controls">Slim</button><button type="button" id="panel-types" class="handle-btn" aria-haspopup="dialog" aria-label="Choose which firework types appear">Types</button><button type="button" id="panel-random" class="handle-btn">Random</button><button type="button" id="panel-ender" class="handle-btn" aria-label="Fire the World Ender"><span class="ender-long">🌍 World Ender</span><span class="ender-short">🌍 Ender</span></button><button type="button" id="panel-sound" class="handle-btn" aria-pressed="false" aria-label="Sound off. Turn sound on">🔇</button><button type="button" id="panel-exit" class="handle-btn" aria-label="Exit fullscreen fireworks">Exit</button></span></div><div id="hero-controls" class="hero-controls"><label class="hero-field"><span>Style</span><select id="style-select" title="Style" aria-label="Select firework style"><option value="classic">🕰️ Classic</option><option value="oldSchool">📟 Old School</option><option value="thin">🪶 Thin</option><option value="medium">⚖️ Medium</option><option value="cinematic" selected="selected">🎥 Cinematic</option><option value="bold">💪 Bold</option><option value="spectacle">🎆 Spectacle</option><option value="random" disabled>✨ Random</option></select></label><label class="hero-field"><span>Colours</span><select id="theme-select" title="Colours" aria-label="Color theme"><option value="default">🎨 Default</option><option value="iceBlue">❄️ Ice Blue</option><option value="emberRed">🔥 Ember Red</option><option value="neonGreen">💚 Neon Green</option><option value="goldenSun">☀️ Golden Sun</option><option value="royalPurple">👑 Royal Purple</option><option value="festival">🎉 Festival</option><option value="random" disabled>✨ Random</option></select></label><label class="hero-range"><span><i class="hero-ico" aria-hidden="true" title="Speed">⚡</i><b class="hero-word">Speed</b><output id="speed-value">80%</output></span><input id="speed-control" type="range" min="0.4" max="1.5" step="0.05" value="0.8" aria-label="Speed"></label><label class="hero-range"><span><i class="hero-ico" aria-hidden="true" title="Zoom">🔍</i><b class="hero-word">Zoom</b><output id="zoom-value">80%</output></span><input id="zoom-control" type="range" min="0.25" max="1.5" step="0.05" value="0.8" aria-label="Zoom"></label><label class="hero-range"><span><i class="hero-ico" aria-hidden="true" title="Intensity">💥</i><b class="hero-word">Intensity</b><output id="intensity-value">200%</output></span><input id="intensity-control" type="range" min="0.2" max="7" step="0.05" value="7" aria-label="Intensity"></label><div class="auto-controls"><label class="auto-rotate-control"><input id="auto-rotate-styles" type="checkbox"><span>Auto style</span></label><label class="auto-rotate-control"><input id="auto-text" type="checkbox" checked><span>Auto text</span></label><button type="button" class="panel-btn types-panel-btn" id="types-btn" aria-haspopup="dialog">🎆 Types</button></div><div class="hero-actions"><button class="panel-btn gold" id="random-btn"><span class="spinner"></span><span class="label-text">✨ Random Config</span></button><button class="panel-btn copy-btn" id="copy-config-btn">📋 Copy Config</button><button class="panel-btn" id="sound-btn">🔇 Sound</button><button id="toggle-btn" class="toggle-btn" aria-label="Toggle fullscreen fireworks"><span class="label-text">🎬 Show Fullscreen Fireworks</span></button></div></div></div><dialog id="types-dialog" class="types-dialog" aria-labelledby="types-dialog-title"><h2 id="types-dialog-title">Firework types</h2><p>Choose which shells the homepage fires. At least one stays on.</p><div id="types-grid" class="types-grid"></div><div class="types-actions"><button type="button" id="types-all">Select all</button><button type="button" id="types-classic">Classic shells</button><button type="button" id="types-close">Done</button></div></dialog><div class="pill-row"><span class="pill">Version 1.11.1</span><span class="pill">60fps target</span><span class="pill">5,000 particles</span><span class="pill">15 shells</span><span class="pill">Smooth as butter</span><span class="pill">Click for fireworks</span></div><h1 class="claim">The best, most advanced, most powerful JavaScript fireworks ever made.</h1><p class="lead">Smooth as butter. The high preset aims at 60fps with 5,000 particles and 10 rockets in the air, across 15 shell types. WebGL 2 first, Canvas when it has to be, multi-line text, a Super Grand Finale, and zero dependencies.</p><p class="lead" style="margin-top:12px"><strong>Some libraries just draw circles and call them fireworks.</strong> Grand Fireworks renders genuine pyrotechnic geometry — crossettes that split mid-air, weeping willows that trail gravity-realistic embers, galactic spirals, and chrysanthemum shells that <em>bloom</em>. Built for landing pages, hero sections, celebrations, and anyone who refuses to ship a half-baked effect.</p><p><a href="https://github.com/travisjmac/grand-fireworks-js">View source on GitHub</a> · <a href="https://github.com/travisjmac/grand-fireworks-js/archive/refs/heads/main.zip">Download source ZIP</a> · <a href="https://travisjmac.github.io/grand-fireworks-js/">Open the GitHub Pages site</a> · <a href="https://github.com/travisjmac/grand-fireworks-js/blob/main/CHANGELOG.md">What changed in 1.11.1</a></p></header><main>
+<!-- comparison-strip:start --><section class="compare-strip" id="compare-strip"><p class="compare-pills"><span class="pill">WebGL 2</span><span class="pill">15 shells</span><span class="pill">Text fireworks</span><span class="pill">Sound engine</span><span class="pill">Guided workbench</span><a href="#compare">Every feature, compared</a></p></section><!-- comparison-strip:end --><h2 id="quick-start">Quick start</h2><div class="code"><button class="copy">Copy</button><pre><code>&lt;script src="GrandFireworks.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const fireworks = new GrandFireworks();
+  fireworks.start();
+&lt;/script&gt;</code></pre></div>
+<p>The zero-argument constructor creates a transparent fullscreen overlay, uses the cinematic style with the high adaptive performance preset, does not start automatically, and runs indefinitely once started.</p>
+<h2 id="cdn">CDN</h2><p>Load directly from GitHub via jsDelivr — no build step, no bundler required.</p>
+<div class="code"><button class="copy">Copy</button><pre><code>&lt;script src="./dist/GrandFireworks.min.js"&gt;&lt;/script&gt;</code></pre></div>
+<p>To stay on one release rather than following the latest, pin its tag:</p>
+<div class="code"><button class="copy">Copy</button><pre><code>&lt;script src="./dist/GrandFireworks.min.js"&gt;&lt;/script&gt;</code></pre></div>
+<div id="generated-config" class="code-block"><button class="copy-btn" id="gen-copy">Copy</button><pre id="gen-config-display"></pre></div>
+<h2 id="examples">Experiences</h2><p>Explore the default fireworks show, a cinematic scene, or the hands-on feature lab.</p><div class="grid">
+<a class="card featured horizon-card" href="examples/moonlit-horizon.html"><strong>Moonlit Horizon ✦</strong><span>A layered parallax night scene with a moon, drifting sky layers, and the horizon placard treatment front and center.</span></a>
+<a class="card" href="examples/default-show.html"><strong>Default Show</strong><span>Just fireworks, running with the engine’s default settings.</span></a>
+<a class="card featured config-card" href="examples/guided-builder.html?mode=features"><strong>Feature Lab 🔭</strong><span>One draggable control window for depth, shell types, themes, text, finale, and sound staging—choose a feature group and run it live.</span></a>
+</div>
+<section id="use-cases"><h2>Build it into anything</h2><p>Grand Fireworks is designed to be dropped into an existing page, experience, or game without adopting a framework or rebuilding your UI. Create one instance, choose a container, and trigger shells, text, finales, or your own gameplay events from ordinary JavaScript. The engine handles the spectacle; your project keeps its own rules, controls, and personality.</p><div class="grid use-case-grid"><a class="card featured game-example-card" href="examples/fireworks-command/"><img src="assets/fireworks-command-logo.png" alt="Fireworks Command"><strong>Fireworks Command <small>v0.3</small></strong><span>A tactical Mars defence game with interceptor bunkers, waves, upgrades, chain reactions, and a once-per-round SuperNova.</span></a>
+<a class="card timed-demo-card" href="examples/timed-show.html"><strong>Timed Show <small>Happy Birthday Demo</small></strong><span>Watch a birthday show with a finale, rainbow message and word-by-word haiku, then explore its timeline and full source.</span></a></div></section>
+<section class="guide-gateway" id="options"><h2>Configure your show</h2><div class="grid"><a class="card" href="detailed-config-guide.html"><strong>Configuration &amp; API Guide</strong><span>Learn the options, edit the full configuration and explore the public functions.</span></a><a class="card" href="examples/guided-builder.html?mode=workbench"><strong>Config Workbench</strong><span>Preview your show and adjust it with visual controls or the full configuration editor.</span></a></div></section>
+<!-- comparison-full:start --><section class="compare-strip" id="compare"><h2>How it compares</h2><p class="compare-note">Every row is a Grand Fireworks feature. fireworks-js gets a mark only where version 2.10.8 has that same feature. <a href="compare.html">Open the comparison on its own page</a>.</p><div class="table-wrap compare-table"><div class="compare-scroll"><table id="comparison"><thead><tr><th>Feature</th><th>Grand Fireworks JS</th><th>fireworks-js</th></tr></thead><tbody><tr class="group"><th colspan="3">Renderer</th></tr><tr><th scope="row">WebGL 2 renderer</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Canvas 2D renderer</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Automatic Canvas fallback when WebGL is unavailable</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Point-sprite particles</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Device-pixel-ratio cap</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">WebGL context-loss recovery</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Long-exposure trails</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Bloom</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Star-shaped sparks</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Rocket exhaust</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Explosion flashes</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Full-screen flash</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Shells</th></tr><tr><th scope="row">Grand peony shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Imperial chrysanthemum shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Weeping willow shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Royal palm shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Diamond ring shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Crossette supreme shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Golden brocade shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Dragon fish shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Majestic comet shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Cascading horsetail shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Starburst shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Glitter nova shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Crown jewel shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Thunder clap shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Galactic spiral shell</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Show</th></tr><tr><th scope="row">Automatic launching show</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Intensity control</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Opening salvo</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Gravity</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Air drag</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Wind</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Camera zoom</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Layer opacity</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Color control</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Named color themes</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Named visual styles</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Mixed style</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Random show</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Global speed control</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Grouped salvos</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Secondary crackle</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Ember color burn</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Shimmer</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Sparkle</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Pointer launches a rocket</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Burst at an exact point</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Fly a rocket from one point to another</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Draw inside an element you choose</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Transparent fullscreen overlay</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Pause and resume</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Stop the show</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Wait until shells in the air finish</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Clear the sky</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Launch a shell on demand</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Change options while running</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Read the current options</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Runtime stats</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Text</th></tr><tr><th scope="row">Text fireworks</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Multi-line text</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Hybrid particle and crisp text</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Text position and alignment</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Text tilt</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Text dissolve, hold, and fall</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">A sequence of text messages</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Finale</th></tr><tr><th scope="row">Grand finale</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">World Ender</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Show duration</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Sound</th></tr><tr><th scope="row">Sound effects</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Turn sound on and off</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Volume control</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Procedural launch, whistle, boom, and crackle</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Ambient hiss</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Stereo panning</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Performance</th></tr><tr><th scope="row">Quality presets, including a 60fps target</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Adaptive quality</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Pause when the tab is hidden</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Pause when scrolled offscreen</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Reduced-motion support</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Particle cap</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Rocket cap</th><td class="yes">✅</td><td class="no">❌</td></tr><tr class="group"><th colspan="3">Building with it</th></tr><tr><th scope="row">TypeScript declarations</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Zero runtime dependencies</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Host-driven frame loop</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">React component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Preact component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Solid component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Vue component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Svelte component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Angular component</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Custom element</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">SSR-safe React, Vue, and Svelte mounts</th><td class="yes">✅</td><td class="part">⚠️ React use client</td></tr><tr><th scope="row">Configuration reference</th><td class="yes">✅</td><td class="yes">✅</td></tr><tr><th scope="row">Guided workbench</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Copy the running configuration</th><td class="yes">✅</td><td class="no">❌</td></tr><tr><th scope="row">Live demo</th><td class="yes">✅</td><td class="yes">✅</td></tr></tbody></table></div></div><p class="compare-legend">✅ supported · ⚠️ partial · ❌ not supported</p><p class="compare-note">Verified October 2026 against <a href="https://github.com/crashmax-dev/fireworks-js/blob/v2.10.8/packages/fireworks-js/src/fireworks.ts">fireworks-js 2.10.8</a> and Grand Fireworks JS 1.11.1. Sources: <a href="https://github.com/crashmax-dev/fireworks-js/blob/v2.10.8/packages/fireworks-js/src/fireworks.ts">fireworks.ts</a>, <a href="https://github.com/crashmax-dev/fireworks-js/blob/v2.10.8/packages/fireworks-js/src/types.ts">types.ts</a>, <a href="https://github.com/crashmax-dev/fireworks-js/blob/v2.10.8/packages/fireworks-js/src/sound.ts">sound.ts</a>, <a href="https://github.com/crashmax-dev/fireworks-js/tree/v2.10.8#readme">README</a>.</p></section><!-- comparison-full:end --></main></div><!-- end page-content -->
+<footer>GrandFireworks 1.11.1 · <a href="https://github.com/travisjmac/grand-fireworks-js">GitHub</a> · <a href="examples/lucky.html">I'm Feeling Lucky</a> · <a href="examples/themes.html">Color Themes</a></footer><script>document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);});</script>
+<style>
+  body::before{content:"";position:fixed;z-index:1;inset:0 max(12px,calc((100vw - 1160px)/2));pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(4,6,20,.20),rgba(4,6,20,.48) 18%,rgba(7,8,22,.60) 50%,rgba(4,6,20,.48) 82%,rgba(4,6,20,.20));border-inline:1px solid rgba(151,177,255,.13);box-shadow:0 0 70px rgba(0,0,0,.36);backdrop-filter:blur(2px);animation:page-content-backdrop 1.2s ease-out 5s forwards;transition:opacity .45s ease}
+  .page-content{position:relative;z-index:2}
+  body.showing-fireworks::before{opacity:0;animation:none}
+  @keyframes page-content-backdrop{to{opacity:1}}
+</style>
+<script src="./dist/GrandFireworks.min.js"></script>
+<script>
+  const fireworks = new GrandFireworks({
+    autoStart: true,
+    mode: 'fullscreen',
+    placement: 'background',
+    baseStyle: 'cinematic',
+    speedMultiplier: 1,
+    performance: { preset: 'high', dprCap: 3 },
+    // Keep a persistent WebGL drawing surface on the homepage. This makes
+    // trail-capable styles such as Bold work immediately after a style switch.
+    renderer: { preserveDrawingBuffer: true },
+    visuals: {
+      opacity: 1,
+      starChance: 0,
+      flashBangChance: 0,
+      zoom: 1
+    },
+    sound: {
+      enabled: false,
+      volume: 1,
+    ambience: 0.0025,
+    stereo: true,
+    whistleChance: 0.03,
+    boomStyle: 'mixed', // 'classic' | 'deep' | 'artillery' | 'double' | 'rolling' | 'mixed'
+    boomVariation: 0.25,
+    finaleRhythm: true,
+      maxVoices: 36,
+      tuning: {
+        launchGain: 0.015,
+        launchEnd: 1180,
+        whistleStart: 4100,
+        whistleEnd: 3500,
+        whistleDuration: 0.75,
+        whistleGain: 0.045,
+        whistleWave: 'sine',
+        boomDuration: 1.4,
+        boomGain: 0.7,
+        boomCutoff: 170,
+        crackleGain: 0.045,
+        cracklePitch: 1400,
+        crackleCount: 12
+      }
+    },
+    show: {
+      intensity: 0.75,
+      // High enough for the periodic 700% intensity surges to read as a
+      // genuine escalation, while still keeping the homepage performance-safe.
+      maxRockets: 6,
+      openingSalvo: 2,
+      minShellScale: 0.5,
+      maxShellScale: 1.2,
+      grandFinaleShellChance: 0,
+      enabledTypes: ['grand_peony', 'imperial_chrysanthemum'],
+      palettes: [
+        ['#FF0055', '#FFCC00'],
+        ['#00F2FE', '#4FACFE'],
+        ['#FF0055'],
+        ['#FFD700', '#FFA500', '#FFFFFF']
+      ]
+    },
+    // Text fireworks layer into the ongoing show rather than pausing it. The engine's
+    // `exclusive` reservation stops new launches for the whole text lifecycle, which is
+    // right for a deliberate message but wrong for a background that should never stop.
+    textFirework: { exclusive: false }
+  });
+
+  const pageContent = document.querySelector('#page-content');
+  const heroPlayground = document.querySelector('#hero-playground');
+  const heroPlaygroundHome = heroPlayground.parentNode;
+  // An empty marker holds the panel's place in the page. Its load-time next sibling is the
+  // types dialog, which is later moved to <body> so it stays interactive in fullscreen; a
+  // saved reference to that node would no longer be a child here and insertBefore would throw.
+  const heroPlaygroundAnchor = document.createComment('hero-playground-home');
+  heroPlaygroundHome.insertBefore(heroPlaygroundAnchor, heroPlayground);
+  const heroDragHandle = document.querySelector('#hero-drag-handle');
+  const toggleBtn = document.querySelector('#toggle-btn');
+  const panelCollapseBtn = document.querySelector('#panel-collapse');
+  const panelRandomBtn = document.querySelector('#panel-random');
+  const panelEnderBtn = document.querySelector('#panel-ender');
+  const panelSoundBtn = document.querySelector('#panel-sound');
+  const panelExitBtn = document.querySelector('#panel-exit');
+  // Phones get a slim bar locked to the bottom centre instead of a draggable panel.
+  const phoneLayout = window.matchMedia('(max-width: 600px)');
+  const randomBtn = document.querySelector('#random-btn');
+  const styleSelect = document.querySelector('#style-select');
+  const autoRotateStyles = document.querySelector('#auto-rotate-styles');
+  const autoTextControl = document.querySelector('#auto-text');
+  const autoRotateControl = autoRotateStyles.closest('.auto-rotate-control');
+  const autoRotateLabel = autoRotateControl.querySelector('span');
+  const autoRotateCountdown = document.createElement('output');
+  autoRotateCountdown.className = 'auto-change-countdown';
+  autoRotateLabel.textContent = 'Auto style';
+  // Sits immediately after the words "Auto style" so the tick, the label and the count read
+  // as one control. It sits at "off" until the tick is on, when setStyleRotation counts
+  // down in it.
+  autoRotateControl.append(autoRotateCountdown);
+  const intensityAutoControl = document.createElement('label');
+  intensityAutoControl.className = 'auto-rotate-control';
+  const intensityAutoCheck = document.createElement('input');
+  intensityAutoCheck.type = 'checkbox';
+  intensityAutoCheck.checked = true;
+  const intensityAutoLabel = document.createElement('span');
+  intensityAutoLabel.textContent = 'Auto intensity';
+  intensityAutoControl.append(intensityAutoCheck, intensityAutoLabel);
+  // Placed before the Types button so the row reads Auto style, Auto text, Auto intensity,
+  // Types, with the Intensity slider sitting immediately to the left of the whole group.
+  document.querySelector('#types-btn').before(intensityAutoControl);
+  const themeSelect = document.querySelector('#theme-select');
+  const speedControl = document.querySelector('#speed-control');
+  const speedValue = document.querySelector('#speed-value');
+  const zoomControl = document.querySelector('#zoom-control');
+  const zoomValue = document.querySelector('#zoom-value');
+  const intensityControl = document.querySelector('#intensity-control');
+  const intensityValue = document.querySelector('#intensity-value');
+  const copyConfigBtn = document.querySelector('#copy-config-btn');
+  const soundBtn = document.querySelector('#sound-btn');
+  let soundOn = false;
+  const genConfigDisplay = document.querySelector('#gen-config-display');
+  const genConfigBlock = document.querySelector('#generated-config');
+  const genCopyBtn = document.querySelector('#gen-copy');
+
+  // Keep the visible controls synchronized with the homepage configuration.
+  speedControl.value = '1';
+  speedValue.value = '100%';
+  zoomControl.value = '1';
+  zoomValue.value = '100%';
+  intensityControl.value = '0.75';
+  intensityValue.value = '75%';
+  autoRotateStyles.checked = false;
+  autoRotateCountdown.textContent = 'off';
+
+  let isFullscreen = false;
+  let styleRotationTimer = 0;
+  let autoChangeCountdown = 20;
+  let openingIntensityFrame = 0;
+  let intensityPulseTimer = 0;
+  let finaleTimer = 0;
+  let homepageIntensity = 1;
+  let intensityAutoEnabled = true;
+  let panelDrag = null;
+  const rotatableStyles = ['classic', 'oldSchool', 'thin', 'medium', 'cinematic', 'bold', 'spectacle'];
+
+  // Helper: update the displayed config code
+  function updateDisplayedConfig() {
+    const opts = fireworks.getOptions();
+    // Remove internal fields for display
+    const clean = JSON.parse(JSON.stringify(opts));
+    delete clean.container;
+    const text = `const fireworks = new GrandFireworks(${JSON.stringify(clean, null, 2)});`;
+    genConfigDisplay.textContent = text;
+  }
+
+  // Switch styles as a visible homepage demonstration. A preset owns its
+  // visual and show defaults, so do not immediately reapply values left over
+  // from the last preset. Instead, refresh the controls from the newly
+  // resolved preset. Existing shells are deliberately left alone: they
+  // continue the way they were launched, while new shells use the new preset.
+  function applyStyle(name) {
+    // A manual style selection can interrupt the opening only when automatic
+    // intensity movement has been deliberately paused.
+    if (openingIntensityFrame && !intensityAutoEnabled) {
+      cancelAnimationFrame(openingIntensityFrame);
+      openingIntensityFrame = 0;
+    }
+    fireworks.setStyle(name);
+    const options = fireworks.getOptions();
+    speedControl.value = String(options.speedMultiplier);
+    speedValue.value = `${Math.round(options.speedMultiplier * 100)}%`;
+    zoomControl.value = String(options.visuals.zoom);
+    zoomValue.value = `${Math.round(options.visuals.zoom * 100)}%`;
+    // A style preset can move the camera, so the launch horizon has to follow it here too.
+    applyZoom(options.visuals.zoom);
+    intensityControl.value = String(options.show.intensity);
+    intensityValue.value = `${Math.round(options.show.intensity * 100)}%`;
+    homepageIntensity = options.show.intensity;
+    styleSelect.value = name === 'random' ? 'medium' : name;
+    fireworks.setOpacity(1);
+  }
+
+  function setHomepageIntensity(intensity) {
+    intensityControl.value = String(intensity);
+    intensityValue.value = `${Math.round(intensity * 100)}%`;
+    fireworks.setOptions({ show: { intensity } });
+  }
+
+  const randomBetween = (min, max) => min + Math.random() * (max - min);
+
+  // Smoothly move intensity to a new value. The cosine easing makes the
+  // acceleration and deceleration feel natural rather than stepped.
+  function transitionIntensity(target, duration, onComplete) {
+    if (openingIntensityFrame) cancelAnimationFrame(openingIntensityFrame);
+    const startingIntensity = fireworks.getOptions().show.intensity;
+    const startedAt = performance.now();
+
+    const step = now => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 0.5 - Math.cos(progress * Math.PI) / 2;
+      const intensity = startingIntensity + (target - startingIntensity) * eased;
+      setHomepageIntensity(intensity);
+      if (progress < 1) openingIntensityFrame = requestAnimationFrame(step);
+      else {
+        openingIntensityFrame = 0;
+        if (onComplete) onComplete();
+      }
+    };
+    openingIntensityFrame = requestAnimationFrame(step);
+  }
+
+  // Gently vary the background intensity. Each destination and
+  // duration is different, so the show feels alive without obvious loops.
+  function scheduleIntensityPulse(delay = 0) {
+    clearTimeout(intensityPulseTimer);
+    intensityPulseTimer = setTimeout(() => {
+      if (!intensityAutoEnabled) return;
+      transitionIntensity(randomBetween(0.45, 1.1), randomBetween(4500, 12000), () => {
+        scheduleIntensityPulse(randomBetween(150, 900));
+      });
+    }, delay);
+  }
+
+  function setIntensityAutoChange(enabled) {
+    intensityAutoEnabled = enabled;
+    intensityAutoCheck.checked = enabled;
+    if (!enabled) {
+      clearTimeout(intensityPulseTimer);
+      if (openingIntensityFrame) cancelAnimationFrame(openingIntensityFrame);
+      openingIntensityFrame = 0;
+      return;
+    }
+    scheduleIntensityPulse();
+  }
+
+
+  function runOpeningShow() {
+    homepageIntensity = 0.75;
+    setHomepageIntensity(homepageIntensity);
+    scheduleIntensityPulse(12000);
+  }
+
+  function setStyleRotation(enabled) {
+    clearInterval(styleRotationTimer);
+    styleRotationTimer = 0;
+    autoRotateStyles.checked = enabled;
+    if (!enabled) {
+      autoRotateCountdown.textContent = 'off';
+      return;
+    }
+
+    const pick = (items, current) => {
+      const choices = items.filter(item => item !== current);
+      return choices[Math.floor(Math.random() * choices.length)];
+    };
+    const themes = ['default', 'iceBlue', 'emberRed', 'neonGreen', 'goldenSun', 'royalPurple', 'festival'];
+    autoChangeCountdown = 20;
+    autoRotateCountdown.textContent = `${autoChangeCountdown}s`;
+    styleRotationTimer = setInterval(() => {
+      autoChangeCountdown -= 1;
+      if (autoChangeCountdown > 0) {
+        autoRotateCountdown.textContent = `${autoChangeCountdown}s`;
+        return;
+      }
+      applyStyle(pick(rotatableStyles, styleSelect.value));
+      applyTheme(pick(themes, themeSelect.value));
+      autoChangeCountdown = 20;
+      autoRotateCountdown.textContent = `${autoChangeCountdown}s`;
+    }, 1000);
+  }
+
+  function resetPanelPosition() {
+    Object.assign(heroPlayground.style, {
+      left: '',
+      top: '',
+      right: '',
+    });
+  }
+
+  // In fullscreen the panel can shrink to a slim bar so the show is not hidden
+  // behind the controls, which matters most on a phone.
+  function setPanelCollapsed(collapsed) {
+    heroPlayground.classList.toggle('collapsed', collapsed);
+    panelCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    panelCollapseBtn.textContent = collapsed ? 'Full' : 'Slim';
+    // The phone bar is pinned by CSS and grows upwards, so it cannot leave the screen.
+    if (collapsed || !isFullscreen || phoneLayout.matches) return;
+    // Expanding a panel that was dragged low could push it off-screen.
+    const rect = heroPlayground.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight)
+      heroPlayground.style.top = `${Math.max(8, window.innerHeight - rect.height - 8)}px`;
+  }
+
+  function restorePanelToPage() {
+    heroPlaygroundAnchor.parentNode.insertBefore(heroPlayground, heroPlaygroundAnchor);
+    heroPlayground.classList.remove('fullscreen-controls');
+    setPanelCollapsed(false);
+    resetPanelPosition();
+  }
+
+  // Helper: set a color theme (preserves current style)
+  function applyTheme(name) {
+    fireworks.setColorTheme(name);
+    themeSelect.value = name;
+  }
+
+  // Let the page backdrop settle in while keeping the fireworks vivid in the side margins.
+  setTimeout(() => {
+    if (!isFullscreen) {
+      toggleBtn.classList.add('pulse');
+      setTimeout(() => toggleBtn.classList.remove('pulse'), 3600);
+    }
+  }, 3000);
+
+  // Toggle fullscreen mode. Wired to the panel's Show Fullscreen button, the slim bar's Exit
+  // button, and the sticky Show Fullscreen button that appears once the panel scrolls away.
+  function toggleFullscreen() {
+    isFullscreen = !isFullscreen;
+    if (isFullscreen) {
+      // Enter fullscreen
+      document.body.appendChild(heroPlayground);
+      heroPlayground.classList.add('fullscreen-controls');
+      // Phones pin the bar to the top left in CSS; only desktop gets a start position.
+      if (!phoneLayout.matches)
+        Object.assign(heroPlayground.style, { left: 'auto', top: '14px', right: '14px' });
+      // Phones start as the slim bar.
+      setPanelCollapsed(phoneLayout.matches);
+      toggleBtn.classList.add('active');
+      toggleBtn.querySelector('.label-text').textContent = '📄 Show Page';
+      pageContent.classList.add('slide-out');
+      document.body.classList.add('showing-fireworks');
+      fireworks.setOpacity(1);
+      // Launch a welcoming text firework
+      setTimeout(() => {
+        fireworks.launchText('Grand Fireworks\nReally Rock!', {
+          renderMode: 'hybrid',
+          maxLines: 2,
+          maxCharactersPerLine: 18,
+          colors: ['#FFFFFF', '#FFD700', '#FF69B4'],
+          holdDuration: 1500,
+          dissolveDuration: 1500,
+          fallDuration: 3500,
+          fontSize: 64,
+          particleSpacing: 3,
+          particleSize: 2.2,
+          exclusive: false
+        });
+      }, 50);
+    } else {
+      // Exit fullscreen
+      restorePanelToPage();
+      toggleBtn.classList.remove('active');
+      toggleBtn.querySelector('.label-text').textContent = '🎬 Show Fullscreen Fireworks';
+      pageContent.classList.remove('slide-out');
+      document.body.classList.remove('showing-fireworks');
+      fireworks.setOpacity(1);
+    }
+  }
+  toggleBtn.addEventListener('click', toggleFullscreen);
+
+  // Randomises both the style and the colour theme. Driven by the panel's Random Config
+  // button and by the slim bar's Random button.
+  function randomizeConfig() {
+    randomBtn.classList.add('spinning');
+    setTimeout(() => {
+      fireworks.setColorTheme('default');
+      fireworks.feelingLucky();
+      styleSelect.value = 'random';
+      themeSelect.value = 'random';
+      randomBtn.classList.remove('spinning');
+    }, 600);
+  }
+  randomBtn.addEventListener('click', randomizeConfig);
+
+  // Style dropdown — ignore the disabled "random" option
+  styleSelect.addEventListener('change', () => {
+    if (styleSelect.value === 'random') return;
+    applyStyle(styleSelect.value);
+  });
+
+  autoRotateStyles.addEventListener('change', () => {
+    setStyleRotation(autoRotateStyles.checked);
+  });
+
+  intensityAutoCheck.addEventListener('change', () => {
+    setIntensityAutoChange(intensityAutoCheck.checked);
+  });
+
+  // Switches the random text messages off and on. Without it the only way to stop the words
+  // appearing is to turn text fireworks off in the config entirely.
+  autoTextControl.addEventListener('change', () => {
+    textFireworksOn = autoTextControl.checked;
+  });
+
+  // Color theme dropdown — ignore the disabled "random" option
+  themeSelect.addEventListener('change', () => {
+    if (themeSelect.value === 'random') return;
+    applyTheme(themeSelect.value);
+  });
+
+  speedControl.addEventListener('input', () => {
+    const speed = Number(speedControl.value);
+    speedValue.value = `${Math.round(speed * 100)}%`;
+    fireworks.setOptions({ speedMultiplier: speed });
+  });
+
+  // Zooming out pulls the camera back to reveal more of the launch horizon, but
+  // `show.launchHorizon` is measured in screen widths: held at a fixed value the shells cover
+  // less and less of the viewport as the camera pulls back, so the fire stops short of the
+  // edges. Scaling it by the zoom instead holds the launchers over the same share of the
+  // screen at every zoom.
+  //
+  // That share is deliberately under 1. Shells are drawn at their largest on screen when
+  // zoomed in, so a band that reached the very edge had its outer bursts spill past the
+  // viewport there first; insetting it leaves room for them. The engine floors launchHorizon
+  // at 0.5, so this share must stay at or above 0.5 x the slider's maximum zoom, or the floor
+  // quietly takes over and the share starts drifting at the zoomed-in end.
+  const LAUNCH_BAND = 0.9;
+  function applyZoom(zoom) {
+    fireworks.setOptions({
+      visuals: { zoom },
+      show: { launchHorizon: LAUNCH_BAND / zoom }
+    });
+  }
+
+  zoomControl.addEventListener('input', () => {
+    const zoom = Number(zoomControl.value);
+    zoomValue.value = `${Math.round(zoom * 100)}%`;
+    applyZoom(zoom);
+  });
+
+  // Apply the band now as well. Without this the horizon keeps the engine default of 1 until
+  // the slider or a style change calls applyZoom, so the page would open with a full-width
+  // band and then visibly jump to the configured share on the first interaction.
+  applyZoom(Number(zoomControl.value));
+
+  intensityControl.addEventListener('input', () => {
+    setIntensityAutoChange(false);
+    const intensity = Number(intensityControl.value);
+    homepageIntensity = intensity;
+    intensityValue.value = `${Math.round(intensity * 100)}%`;
+    fireworks.setOptions({ show: { intensity } });
+  });
+
+  runOpeningShow();
+
+  panelCollapseBtn.addEventListener('click', () => {
+    setPanelCollapsed(!heroPlayground.classList.contains('collapsed'));
+  });
+
+  panelRandomBtn.addEventListener('click', randomizeConfig);
+
+  // Fires the engine's World Ender — the same effect Fireworks Command puts on a
+  // right-click. Its own defaults are unlimited particles and rockets, chaining for up
+  // to twenty seconds, which is not something to hand a public page on a single tap:
+  // one click could stall a phone. So it is held to this page's live particle budget,
+  // a rocket cap just above the ambient twenty, a shorter chain window and a shallower
+  // maximum depth. The engine merges these over its own worldEnder options.
+  panelEnderBtn.addEventListener('click', () => {
+    if (!fireworks) return;
+    fireworks.launchWorldEnder({
+      maxParticles: fireworks.options.show.maxParticles,
+      maxRockets: 28,
+      recursionDurationMs: 12000,
+      maxChainDepth: 4
+    });
+  });
+
+  // Once the controls panel scrolls out of view, offer a compact Show
+  // Fullscreen button just below the sticky menu so it is always one tap away.
+  const scrollFullscreenBtn = document.querySelector('#scroll-fullscreen-btn');
+  const sectionNav = document.querySelector('.section-nav');
+  scrollFullscreenBtn.addEventListener('click', () => {
+    if (!isFullscreen) toggleFullscreen();
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      const show = !entry.isIntersecting && !isFullscreen;
+      if (show) scrollFullscreenBtn.style.top = `${sectionNav.getBoundingClientRect().bottom + 8}px`;
+      scrollFullscreenBtn.classList.toggle('visible', show);
+    }).observe(heroPlayground);
+  }
+
+  // The slim bar's speaker button is now the only sound control.
+  panelSoundBtn.addEventListener('click', toggleSound);
+
+  panelExitBtn.addEventListener('click', () => {
+    if (isFullscreen) toggleFullscreen();
+  });
+
+  /* ── Firework types ─────────────────────────────────────────────────── */
+
+  // The 15 shells the engine ships, in catalogue order, with the readable names the Feature
+  // Lab's picker uses.
+  const SHELL_CATALOGUE = [
+    ['grand_peony', 'Grand Peony'],
+    ['imperial_chrysanthemum', 'Imperial Chrysanthemum'],
+    ['weeping_willow', 'Weeping Willow'],
+    ['royal_palm', 'Royal Palm'],
+    ['diamond_ring', 'Diamond Ring'],
+    ['crossette_supreme', 'Crossette Supreme'],
+    ['golden_brocade', 'Golden Brocade'],
+    ['dragon_fish', 'Dragon Fish'],
+    ['majestic_comet', 'Majestic Comet'],
+    ['cascading_horsetail', 'Cascading Horsetail'],
+    ['starburst', 'Starburst'],
+    ['glitter_nova', 'Glitter Nova'],
+    ['crown_jewel', 'Crown Jewel'],
+    ['thunder_clap', 'Thunder Clap'],
+    ['galactic_spiral', 'Galactic Spiral']
+  ];
+  const CLASSIC_SHELLS = ['grand_peony', 'imperial_chrysanthemum'];
+
+  // A small schematic of each break, matching the Feature Lab's picker. Drawn rather than
+  // simulated: fifteen live instances inside a dialog would cost far more than the picture
+  // is worth, and these have to appear the instant the dialog opens.
+  function drawShellPreview(canvas, type) {
+    const x = canvas.getContext('2d'),
+      w = 180,
+      h = 124,
+      cx = 90,
+      cy = 55,
+      colors = ['#fff8c8', '#ffd54f', '#ff6ea8', '#63d9ff', '#9d7bff'];
+    canvas.width = w;
+    canvas.height = h;
+    x.clearRect(0, 0, w, h);
+    x.lineCap = 'round';
+    x.globalCompositeOperation = 'lighter';
+    x.shadowBlur = 8;
+    const stroke = (color, width = 2) => {
+      x.strokeStyle = color;
+      x.shadowColor = color;
+      x.lineWidth = width;
+    };
+    const ray = (a, r1, r2, color, width = 2) => {
+      stroke(color, width);
+      x.beginPath();
+      x.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      x.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      x.stroke();
+    };
+    if (type === 'diamond_ring') {
+      stroke('#ffe27a', 3);
+      x.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 4,
+          px = cx + Math.cos(a) * 35,
+          py = cy + Math.sin(a) * 35;
+        i ? x.lineTo(px, py) : x.moveTo(px, py);
+      }
+      x.stroke();
+    } else if (type === 'galactic_spiral') {
+      for (let arm = 0; arm < 4; arm++) {
+        stroke(colors[arm + 1], 2);
+        x.beginPath();
+        for (let i = 0; i < 34; i++) {
+          const r = i * 1.15,
+            a = (arm * Math.PI) / 2 + i * 0.27,
+            px = cx + Math.cos(a) * r,
+            py = cy + Math.sin(a) * r;
+          i ? x.lineTo(px, py) : x.moveTo(px, py);
+        }
+        x.stroke();
+      }
+    } else if (
+      type === 'weeping_willow' ||
+      type === 'cascading_horsetail' ||
+      type === 'golden_brocade'
+    ) {
+      const count = type === 'cascading_horsetail' ? 9 : 15;
+      for (let i = 0; i < count; i++) {
+        const a = -Math.PI * 0.92 + (i / (count - 1)) * Math.PI * 0.84,
+          ex = cx + Math.cos(a) * 42,
+          ey = cy + Math.sin(a) * 30;
+        stroke(type === 'golden_brocade' ? '#ffd54f' : '#ffe6a0', 2);
+        x.beginPath();
+        x.moveTo(cx, cy);
+        x.quadraticCurveTo(ex, ey, ex + (i - count / 2) * 1.2, 104);
+        x.stroke();
+      }
+    } else if (type === 'royal_palm') {
+      for (let i = 0; i < 9; i++) {
+        const a = -Math.PI * 0.95 + (i / 8) * Math.PI * 0.9;
+        stroke(colors[i % colors.length], 3);
+        x.beginPath();
+        x.moveTo(cx, cy);
+        x.quadraticCurveTo(
+          cx + Math.cos(a) * 25,
+          cy + Math.sin(a) * 25,
+          cx + Math.cos(a) * 48,
+          cy + Math.sin(a) * 38 + 12
+        );
+        x.stroke();
+      }
+    } else if (type === 'crossette_supreme') {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ray(a, 3, 32, colors[i % colors.length], 2);
+        ray(a - 0.25, 34, 45, '#fff3bc', 2);
+        ray(a + 0.25, 34, 45, '#fff3bc', 2);
+      }
+    } else if (type === 'dragon_fish') {
+      for (let i = 0; i < 7; i++) {
+        stroke(colors[(i + 2) % colors.length], 2);
+        x.beginPath();
+        for (let n = 0; n < 22; n++) {
+          const px = 35 + n * 5,
+            py = 24 + i * 10 + Math.sin(n * 0.65 + i) * 5;
+          n ? x.lineTo(px, py) : x.moveTo(px, py);
+        }
+        x.stroke();
+      }
+    } else if (type === 'majestic_comet') {
+      stroke('#fff4b0', 6);
+      x.beginPath();
+      x.moveTo(30, 100);
+      x.quadraticCurveTo(68, 70, cx, cy);
+      x.stroke();
+      stroke('#ff9b42', 2);
+      for (let i = 0; i < 7; i++) {
+        x.beginPath();
+        x.moveTo(25 + i * 4, 104 - i * 2);
+        x.lineTo(68 + i * 2, 68);
+        x.stroke();
+      }
+    } else if (type === 'thunder_clap') {
+      const g = x.createRadialGradient(cx, cy, 1, cx, cy, 43);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(0.18, '#fff9b0');
+      g.addColorStop(0.5, 'rgba(255,170,60,.35)');
+      g.addColorStop(1, 'transparent');
+      x.fillStyle = g;
+      x.fillRect(35, 0, 110, 110);
+      for (let i = 0; i < 16; i++) ray((i * Math.PI) / 8, 12, 46, '#fff4c2', 3);
+    } else if (type === 'crown_jewel') {
+      for (let i = 0; i < 11; i++)
+        ray(-Math.PI * 0.9 + (i / 10) * Math.PI * 0.8, 5, 38 + (i % 2) * 8, colors[i % colors.length], 3);
+      stroke('#ffd54f', 3);
+      x.beginPath();
+      x.arc(cx, cy + 24, 28, Math.PI, Math.PI * 2);
+      x.stroke();
+    } else {
+      const count =
+        type === 'starburst' ? 12 : type === 'glitter_nova' ? 28 : type === 'imperial_chrysanthemum' ? 24 : 18;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2,
+          r = type === 'starburst' ? (i % 2 ? 30 : 48) : 32 + (i % 5) * 3;
+        ray(a, 4, r, colors[i % colors.length], type === 'starburst' ? 3 : 2);
+      }
+      if (type === 'glitter_nova')
+        for (let i = 0; i < 24; i++) {
+          x.fillStyle = colors[i % colors.length];
+          x.fillRect(24 + ((i * 37) % 132), 12 + ((i * 53) % 88), 2, 2);
+        }
+    }
+    x.globalCompositeOperation = 'source-over';
+    x.shadowBlur = 0;
+  }
+
+  const typesDialog = document.querySelector('#types-dialog');
+  // Fullscreen hides pageContent and disables its pointer input. Keep the modal
+  // outside that subtree so its controls remain interactive in every view.
+  document.body.appendChild(typesDialog);
+  const typesGrid = document.querySelector('#types-grid');
+
+  // What the engine is currently firing. "all" is the engine's own shorthand, so it is
+  // expanded to the catalogue to give the boxes something to tick.
+  function enabledTypes() {
+    const current = fireworks.options.show.enabledTypes;
+    return current === 'all' ? SHELL_CATALOGUE.map(([type]) => type) : current.slice();
+  }
+
+  function applyEnabledTypes(list) {
+    // An empty array would leave the engine with nothing to draw from, so the last shell
+    // standing is kept rather than letting the show quietly stop.
+    const chosen = list.length ? list : [SHELL_CATALOGUE[0][0]];
+    fireworks.setOptions({ show: { enabledTypes: chosen } });
+    typesGrid.querySelectorAll('input').forEach(input => {
+      const on = chosen.includes(input.value);
+      input.checked = on;
+      input.closest('.shell-card').classList.toggle('selected', on);
+    });
+  }
+
+  function buildTypesGrid() {
+    const chosen = enabledTypes();
+    typesGrid.innerHTML = '';
+    for (const [type, label] of SHELL_CATALOGUE) {
+      const card = document.createElement('label');
+      card.className = 'shell-card' + (chosen.includes(type) ? ' selected' : '');
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', label + ' shell preview');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = type;
+      input.checked = chosen.includes(type);
+      const name = document.createElement('span');
+      name.textContent = label;
+      input.addEventListener('change', () => {
+        const picked = [...typesGrid.querySelectorAll('input:checked')].map(entry => entry.value);
+        applyEnabledTypes(picked);
+      });
+      card.append(canvas, input, name);
+      typesGrid.appendChild(card);
+      drawShellPreview(canvas, type);
+    }
+  }
+
+  function openTypesDialog() {
+    // Rebuilt on open so the boxes always show what the engine is actually firing, even if
+    // a style change or Random Config moved it on since last time.
+    buildTypesGrid();
+    if (typeof typesDialog.showModal === 'function') typesDialog.showModal();
+    else typesDialog.setAttribute('open', '');
+  }
+
+  for (const button of [document.querySelector('#panel-types'), document.querySelector('#types-btn')])
+    button.addEventListener('click', openTypesDialog);
+
+  document.querySelector('#types-all').addEventListener('click', () =>
+    applyEnabledTypes(SHELL_CATALOGUE.map(([type]) => type))
+  );
+  document.querySelector('#types-classic').addEventListener('click', () =>
+    applyEnabledTypes(CLASSIC_SHELLS.slice())
+  );
+  document.querySelector('#types-close').addEventListener('click', () => typesDialog.close());
+  // Clicking the dimmed backdrop closes it, as a dialog that fills the screen should.
+  typesDialog.addEventListener('click', event => {
+    if (event.target === typesDialog) typesDialog.close();
+  });
+
+  heroDragHandle.addEventListener('pointerdown', event => {
+    // Buttons in the title bar must receive their own clicks, not start a drag,
+    // and the phone bar is locked in place.
+    if (!isFullscreen || phoneLayout.matches || event.target.closest('button')) return;
+    const rect = heroPlayground.getBoundingClientRect();
+    panelDrag = {
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+    };
+    heroDragHandle.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  });
+
+  document.addEventListener('pointermove', event => {
+    if (!panelDrag || !isFullscreen) return;
+    const maxLeft = Math.max(0, window.innerWidth - heroPlayground.offsetWidth);
+    const maxTop = Math.max(0, window.innerHeight - heroPlayground.offsetHeight);
+    const left = Math.min(maxLeft, Math.max(0, event.clientX - panelDrag.offsetX));
+    const top = Math.min(maxTop, Math.max(0, event.clientY - panelDrag.offsetY));
+    Object.assign(heroPlayground.style, { left: `${left}px`, top: `${top}px`, right: 'auto' });
+  });
+
+  document.addEventListener('pointerup', () => {
+    panelDrag = null;
+  });
+
+  // Clicking the page detonates a shell where you clicked. The engine's canvas is a fixed,
+  // pointer-transparent background, so viewport coordinates are already the
+  // container-relative pixels placeburst() expects — no conversion needed. The controls
+  // keep their own clicks, and a drag of the control bar must not fire one either.
+  const PAGE_CONTROLS = 'a,button,input,select,label,summary,nav,aside,footer,#hero-playground,#timed-demo';
+  document.addEventListener('pointerdown', event => {
+    if (event.button) return; // primary button or a touch only
+    if (panelDrag) return;
+    if (event.target.closest && event.target.closest(PAGE_CONTROLS)) return;
+    fireworks.placeburst({ x: event.clientX, y: event.clientY });
+  });
+
+  // Text fireworks drifting up somewhere different each time, so the page shows off the
+  // text effect on its own. Every launch picks one of these at random.
+  const TEXT_PHRASES = [
+    'BOOM',
+    'Boom!',
+    'Kaboom!',
+    'Grand Fireworks',
+    'GRAND FIREWORKS',
+    'Look up!',
+    'Ooh!',
+    'Aah!',
+    'Sparkle!',
+    'Nice one!'
+  ];
+  const TEXT_COLOURS = [
+    ['#FFFFFF', '#FFD700', '#FF69B4'],
+    ['#7FDBFF', '#FFFFFF', '#B9F6CA'],
+    ['#FFD700', '#FF8A80', '#FFFFFF'],
+    ['#D17FE0', '#7FDBFF', '#FFFFFF']
+  ];
+  // The spot comes from a fixed series of areas, walked one after another, rather than
+  // from anywhere on screen: every message lands somewhere deliberate and all four areas
+  // get used. Each area is a range per axis, in fractions of the viewport. Keep the
+  // horizontal centres within roughly 0.28-0.72 - at maxWidth 0.45 a block is up to 0.45
+  // of the width, so the engine clamps anything further out back toward the middle (and
+  // more so on narrow screens, where the block takes a bigger share of the width).
+  const TEXT_AREAS = [
+    { x: [0.29, 0.38], y: [0.30, 0.42] }, // left
+    { x: [0.44, 0.56], y: [0.20, 0.30] }, // centre, high
+    { x: [0.62, 0.71], y: [0.30, 0.42] }, // right
+    { x: [0.44, 0.56], y: [0.40, 0.50] } // centre, low
+  ];
+  let textAreaIndex = 0;
+  const randomFrom = list => list[Math.floor(Math.random() * list.length)];
+  const within = ([min, max]) => min + Math.random() * (max - min);
+  function shootTextFirework() {
+    const area = TEXT_AREAS[textAreaIndex++ % TEXT_AREAS.length];
+    // Deliberately no `exclusive` here, and the config above turns it off: that
+    // reservation halts new launches for the whole text lifecycle, and the background
+    // show has to keep going while the words assemble.
+    fireworks.launchText(randomFrom(TEXT_PHRASES), {
+      // Narrow enough that an off-centre block still fits, which is what lets the text
+      // appear somewhere new each time rather than always dead centre.
+      maxWidth: 0.45,
+      horizontalPosition: within(area.x),
+      verticalPosition: within(area.y),
+      // A fresh angle each time, either way, so the messages do not all sit level.
+      tilt: [-30, 30],
+      colors: randomFrom(TEXT_COLOURS),
+      fontSize: 84,
+      holdDuration: 1100,
+      dissolveDuration: 800,
+      fallDuration: 2600
+    }).catch(() => {});
+  }
+  // One text timer leaves generous, irregular gaps between messages.
+  // The show itself pauses while the tab is hidden. This timer has to pause
+  // too, or each tick queues another message against a frozen clock and they
+  // all launch together when the tab returns.
+  let textFireworksOn = true;
+  let textFireworkTimer = 0;
+  function textFireworkLoop() {
+    if (document.hidden) {
+      textFireworkTimer = 0;
+      return;
+    }
+    if (textFireworksOn) shootTextFirework();
+    textFireworkTimer = setTimeout(textFireworkLoop, 25000 + Math.random() * 20000);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(textFireworkTimer);
+      textFireworkTimer = 0;
+      return;
+    }
+    if (!textFireworkTimer)
+      textFireworkTimer = setTimeout(textFireworkLoop, 25000 + Math.random() * 20000);
+  });
+  const TEXT_FIRERS = 1;
+  for (let i = 0; i < TEXT_FIRERS; i++)
+    textFireworkTimer = setTimeout(textFireworkLoop, 20000 + i * 2500);
+
+  // Sound toggle. The panel's Sound button and the slim bar's speaker button both drive it,
+  // so the two stay in sync.
+  function toggleSound() {
+    soundOn = !soundOn;
+    if (soundOn) fireworks.enableSound();
+    else fireworks.disableSound();
+    soundBtn.textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+    soundBtn.style.background = soundOn ? 'rgba(100,200,255,.15)' : '';
+    soundBtn.style.borderColor = soundOn ? 'rgba(100,200,255,.3)' : '';
+    panelSoundBtn.textContent = soundOn ? '🔊' : '🔇';
+    panelSoundBtn.setAttribute('aria-pressed', String(soundOn));
+    panelSoundBtn.setAttribute('aria-label', soundOn ? 'Sound on. Turn sound off' : 'Sound off. Turn sound on');
+  }
+  soundBtn.addEventListener('click', toggleSound);
+
+  // Copy Config: slide content back, scroll to CDN + config, copy
+  copyConfigBtn.addEventListener('click', () => {
+    updateDisplayedConfig();
+    genConfigBlock.style.display = 'block';
+    // Exit fullscreen mode: slide content back
+    pageContent.classList.remove('slide-out');
+    document.body.classList.remove('showing-fireworks');
+    isFullscreen = false;
+    restorePanelToPage();
+    toggleBtn.classList.remove('active');
+    toggleBtn.querySelector('.label-text').textContent = '🎬 Show Fullscreen Fireworks';
+    // Scroll to CDN section so users see install + config
+    document.querySelector('#cdn').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Copy to clipboard automatically
+    navigator.clipboard.writeText(genConfigDisplay.textContent);
+    // Animate the config block to draw attention
+    genConfigBlock.style.transition = 'box-shadow .3s';
+    genConfigBlock.style.boxShadow = '0 0 20px rgba(255,215,0,.4)';
+    setTimeout(() => { genConfigBlock.style.boxShadow = ''; }, 2000);
+  });
+
+  // Copy button inside the generated config block
+  genCopyBtn.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(genConfigDisplay.textContent);
+    const orig = genCopyBtn.textContent;
+    genCopyBtn.textContent = 'Copied!';
+    setTimeout(() => { genCopyBtn.textContent = orig; }, 1200);
+  });
+</script>
+<script>
+  (() => {
+    const links = [...document.querySelectorAll('[data-section-nav] a')];
+    const sections = links.filter(link => link.getAttribute('href').startsWith('#')).map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+    const activate = id => links.forEach(link => link.classList.toggle('active', link.hash === '#' + id));
+    const navHeight = document.querySelector('.section-nav')?.offsetHeight || 50;
+    const onScroll = () => {
+      let current = links[0]?.hash?.slice(1) || 'quick-start';
+      for (const section of sections) {
+        if (!section) continue;
+        const rect = section.getBoundingClientRect();
+        // If the section top is near the nav, or if we're near the bottom
+        // of the page and the section is near the bottom, activate it.
+        const anchorOffset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        if (rect.top <= Math.max(navHeight + 30, anchorOffset) + 2) {
+          current = section.id;
+        }
+      }
+      // On the last section, also check if we're near the page bottom
+      const last = sections[sections.length - 1];
+      if (last && window.innerHeight + window.scrollY >= document.body.offsetHeight - 10) {
+        current = last.id;
+      }
+      activate(current);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', onScroll);
+    onScroll();
+  })();
+</script>
+<footer class="grand-fireworks-creator-credit" style="position:fixed;left:0;right:0;bottom:6px;z-index:2147483646;text-align:center;font:400 11px/1 system-ui,sans-serif;color:rgba(255,255,255,.22);pointer-events:none;user-select:none">Grand Fireworks JS v1.11.1 · <a href="http://travisandjoelyweareaperfect.fit/" style="color:rgba(255,255,255,.22);text-decoration:none">Travis MacDonald</a> · <a href="https://github.com/travisjmac/grand-fireworks-js" style="color:rgba(255,255,255,.22);text-decoration:none">GitHub</a></footer></body></html>

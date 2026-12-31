@@ -1,0 +1,15 @@
+{
+  "name": "2027 跨年烟花夜",
+  "short_name": "跨年烟花",
+  "description": "三场跨年烟花秀，点开即放：无人机 FPV 烟火大会、照片级 WebGL 烟花（含金鱼烟花）、点哪放哪的经典烟花模拟器。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#05061a",
+  "theme_color": "#05061a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

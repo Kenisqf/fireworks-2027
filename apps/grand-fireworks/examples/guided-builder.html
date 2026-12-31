@@ -1,0 +1,2479 @@
+<!doctype html><!--
+  Grand Fireworks JS Guided Configuration Builder v1.11.0
+  Created by Travis MacDonald · July 21, 2026
+  http://travisandjoelyweareaperfect.fit/
+  https://github.com/travisjmac/grand-fireworks-js
+--><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Travis MacDonald"><meta name="creator" content="Travis MacDonald"><meta name="application-name" content="Grand Fireworks JS"><meta name="description" content="Design your fireworks show step by step — pick presets, tweak visuals or performance, and copy the final configuration."><meta name="version" content="1.11.0"><meta name="date" content="2026-07-21"><meta name="website" content="http://travisandjoelyweareaperfect.fit/"><meta name="repository" content="https://github.com/travisjmac/grand-fireworks-js"><meta property="og:type" content="website"><meta property="og:site_name" content="Grand Fireworks JS"><meta property="og:title" content="Grand Fireworks JS — Guided Builder"><meta property="og:description" content="Design your fireworks show step by step with live preview."><meta property="og:url" content="https://travisjmac.github.io/grand-fireworks-js/examples/guided-builder.html"><meta name="twitter:card" content="summary_large_image"><link rel="author" href="http://travisandjoelyweareaperfect.fit/"><link rel="help" href="https://github.com/travisjmac/grand-fireworks-js"><title>Guided Builder — Grand Fireworks</title>
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#02030a;color:#f0f2ff;font:15px/1.5 system-ui,sans-serif;overflow:hidden}body{display:flex;flex-direction:column;height:100dvh;height:100vh}
+
+/* Controls header */
+.controls-header{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-shrink:0}
+.controls-header h1{margin:0;font-size:14px;font-weight:700;color:#ffd65a;white-space:nowrap}
+.controls-header nav{margin-left:auto;display:flex;gap:4px}
+.controls-header nav a{color:#fff;text-decoration:none;font-size:11px;padding:3px 6px;border-radius:4px;transition:.15s}
+.controls-header nav a:hover{background:rgba(255,255,255,.08)}
+#restart-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:5px;padding:3px 8px;cursor:pointer;font:600 11px/1 system-ui,sans-serif;white-space:nowrap;transition:.15s}
+#restart-btn:hover{background:rgba(255,255,255,.14)}
+
+/* Preview */
+#preview{position:relative;flex:1;background:radial-gradient(ellipse at 50% 20%,#0e1535,#02030a 70%);overflow:hidden}
+#preview-inner{position:absolute;inset:0}
+#preview.fullscreen{position:fixed;inset:0;z-index:2147483643;min-height:100dvh}
+.preview-watermark{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.1);font:400 10px/1 system-ui,sans-serif;pointer-events:none;z-index:5;white-space:nowrap}
+
+/* Builder drawer overlay */
+#controls{display:none}
+#builder-drawer{position:fixed;top:64px;left:20px;bottom:auto;z-index:2147483644;width:500px;height:min(680px,calc(100vh - 88px));min-width:350px;min-height:390px;max-width:calc(100vw - 40px);max-height:calc(100vh - 32px);background:rgba(3,4,14,.78);display:flex;flex-direction:column;transform:translateX(calc(-100% - 28px));transition:transform .4s cubic-bezier(.4,0,.2,1);border:1px solid rgba(112,130,216,.55);border-radius:12px;box-shadow:10px 16px 50px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,255,255,.03);overflow:hidden;resize:both;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#builder-drawer.open{transform:translateX(0)}
+#builder-drawer .drawer-header{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;flex-shrink:0;border-bottom:1px solid rgba(163,180,255,.25);background:linear-gradient(180deg,#313d78 0%,#1b2450 46%,#121a3e 100%);box-shadow:inset 0 1px rgba(255,255,255,.13),0 4px 12px rgba(0,0,0,.24);cursor:move;user-select:none}
+#builder-drawer .drawer-header::before{content:"";width:18px;height:16px;flex:0 0 18px;opacity:.72;background:radial-gradient(circle,#cbd4ff 1.2px,transparent 1.8px) 0 0/6px 6px}
+#builder-drawer .drawer-header h1{margin:0;font-size:14px;font-weight:700;color:#fff3c1;flex:1;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+#builder-drawer .playback-group{display:flex;gap:2px;align-items:center;margin:0 4px}
+#builder-drawer .playback-btn{background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:2px 5px;border-radius:4px;transition:.15s;line-height:1}
+#builder-drawer .playback-btn:hover{background:rgba(255,255,255,.1)}
+#builder-drawer .playback-btn.paused{color:#ffdc68}
+.drawer-close{background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:4px}
+.drawer-close:hover{color:#fff;background:rgba(255,255,255,.1)}
+.drawer-subhead{display:flex;align-items:center;gap:6px;padding:6px 12px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px}
+.drawer-subhead a{color:rgba(255,255,255,.4);text-decoration:none;padding:2px 6px;border-radius:4px}
+.drawer-subhead a:hover{color:#fff;background:rgba(255,255,255,.08)}
+#restart-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);border-radius:5px;padding:3px 8px;cursor:pointer;font:600 11px/1 system-ui,sans-serif;white-space:nowrap;transition:.15s;margin-left:auto}
+#restart-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+
+/* Minimized window button and WebGL morph layer */
+#controls-toggle{position:fixed;left:18px;bottom:18px;z-index:10002;display:none;align-items:center;gap:7px;border:1px solid rgba(255,215,0,.32);border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,rgba(20,26,66,.94),rgba(6,8,24,.96));color:#ffe27a;box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 22px rgba(92,116,255,.16);backdrop-filter:blur(12px);cursor:pointer;font:700 12px/1 system-ui,sans-serif;opacity:0;transform:translateY(12px) scale(.9);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1),border-color .2s}
+#controls-toggle:hover{border-color:rgba(255,215,0,.65);transform:translateY(-2px) scale(1.02)}
+#controls-toggle.visible{display:inline-flex;opacity:1;transform:none}
+#panel-morph-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:10003;display:none;pointer-events:none}
+#builder-drawer.panel-minimized{display:none}
+#builder-drawer.panel-morphing{pointer-events:none;transform-origin:left bottom;animation:panel-soft-collapse .52s cubic-bezier(.55,0,.2,1) forwards}
+#builder-drawer.panel-restoring{pointer-events:none;transform-origin:left bottom;animation:panel-soft-restore .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes panel-soft-collapse{0%{opacity:1;filter:blur(0) saturate(1)}55%{opacity:.72;filter:blur(1px) saturate(1.35)}100%{opacity:0;filter:blur(7px) saturate(1.7);transform:scale(.72,.18) skewX(-8deg)}}
+@keyframes panel-soft-restore{0%{opacity:0;filter:blur(7px) saturate(1.7);transform:scale(.72,.18) skewX(-8deg)}55%{opacity:.76;filter:blur(1px) saturate(1.3)}100%{opacity:1;filter:none;transform:none}}
+
+/* Preset bar */
+#preset-bar{display:none}
+#preset-bar::-webkit-scrollbar{display:none}
+.preset-btn{flex-shrink:0;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font:500 12px/1 system-ui,sans-serif;transition:.15s;white-space:nowrap}
+.preset-btn:hover{background:rgba(255,255,255,.1)}
+
+/* Tab bar */
+#tab-bar{display:flex;flex-wrap:wrap;flex-shrink:0;overflow:visible;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.12)}
+#tab-bar::-webkit-scrollbar{display:none}
+.tab-btn{flex:1 0 auto;border:none;background:transparent;color:rgba(255,255,255,.5);padding:8px 10px;cursor:pointer;font:500 12px/1 system-ui,sans-serif;transition:.15s;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn:hover{color:#fff}
+.tab-btn.active{color:#ffd65a;border-bottom-color:#ffd65a}
+.tab-btn .tab-icon{margin-right:4px}
+
+/* Tab content */
+#tab-content{flex:1;overflow-y:scroll;overflow-x:hidden;padding:10px 12px 8px;scrollbar-gutter:stable;scrollbar-color:#8ea0f5 rgba(255,255,255,.08);scrollbar-width:auto}
+#tab-content::-webkit-scrollbar{width:12px}
+#tab-content::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-left:1px solid rgba(255,255,255,.07)}
+#tab-content::-webkit-scrollbar-thumb{background:linear-gradient(#9dacff,#5f70c9);border:3px solid rgba(5,7,22,.75);border-radius:999px;min-height:44px}
+#tab-content::-webkit-scrollbar-thumb:hover{background:linear-gradient(#c4ceff,#788ce7)}
+.tab-panel{display:none;flex-direction:column;gap:8px}
+.tab-panel.active{display:flex}
+.tab-desc{font-size:12px;color:rgba(255,255,255,.6);margin:0 0 4px;line-height:1.4}
+
+/* Form controls */
+.option-row{display:flex;align-items:center;gap:8px;min-height:36px}
+.option-row label{flex-shrink:0;font-size:13px;color:#fff;min-width:90px;cursor:help;border-bottom:1px dotted transparent}
+.option-row label:hover{border-bottom-color:rgba(255,255,255,.2)}
+.option-row .opt-control{flex:1;min-width:0}
+.option-row select,.option-row input[type=number],.option-row input[type=text]{width:100%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#e8ecff;border-radius:6px;padding:5px 8px;font:13px/1 system-ui,sans-serif;transition:.15s}
+.option-row select:hover,.option-row input:hover{border-color:rgba(255,255,255,.2)}
+.option-row select:focus,.option-row input:focus{outline:none;border-color:rgba(255,215,0,.4);box-shadow:0 0 0 2px rgba(255,215,0,.1)}
+.option-row select option{background:#0b0e22;color:#e8ecff}
+.option-row input[type=number]{-moz-appearance:textfield}
+.option-row input[type=number]::-webkit-inner-spin-button,.option-row input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.option-row input[type=checkbox]{width:18px;height:18px;accent-color:#ffd65a;cursor:pointer;flex-shrink:0}
+.slider-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}.slider-control input[type=range]{width:100%;accent-color:#ffd65a;cursor:pointer}.slider-control output{min-width:42px;color:#fff3c1;font:600 11px/1 ui-monospace,monospace;text-align:right}
+
+/* Action buttons inside tabs */
+.tab-action-row{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tab-action-btn{border:1px solid rgba(255,255,255,.12);background:rgba(255,215,0,.1);color:#ffdc68;border-radius:8px;padding:7px 14px;cursor:pointer;font:600 12px/1 system-ui,sans-serif;transition:.15s;min-height:34px}
+.tab-action-btn:hover{background:rgba(255,215,0,.2)}
+.tab-action-btn.secondary{background:rgba(100,200,255,.08);border-color:rgba(100,200,255,.15);color:#8fd4ff}
+.tab-action-btn.secondary:hover{background:rgba(100,200,255,.16)}
+.tab-text-input{flex:1;min-width:120px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;border-radius:6px;padding:6px 10px;font:13px/1 system-ui,sans-serif}
+.tab-text-input:focus{outline:none;border-color:rgba(255,215,0,.4)}
+.tab-text-lines{display:grid;gap:6px;flex:1 1 100%;min-width:0}
+.color-picker-list{display:grid;gap:6px}
+.color-picker-row{display:grid;grid-template-columns:42px minmax(90px,1fr) 30px;gap:6px;align-items:center}
+.color-picker-row input[type=color]{width:42px;height:32px;padding:2px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.06);cursor:pointer}
+.color-picker-row input[type=text]{font-family:ui-monospace,monospace;text-transform:uppercase}
+.color-picker-row button,.add-color-btn{border:1px solid rgba(255,255,255,.12);border-radius:7px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;min-height:30px}
+.add-color-btn{padding:6px 10px;color:#ffe27a}
+
+/* Playback controls */
+.playback-group{display:flex;gap:2px;align-items:center;margin:0 4px}
+.playback-btn{background:none;border:none;color:#fff;font-size:16px;cursor:pointer;padding:2px 5px;border-radius:4px;transition:.15s;line-height:1}
+.playback-btn:hover{background:rgba(255,255,255,.1)}
+.playback-btn.paused{color:#ffdc68}
+.controls-header{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-shrink:0}
+
+/* Countdown timer */
+#countdown-timer{font:500 12px/1 ui-monospace,monospace;color:rgba(255,255,255,.5);margin-left:6px;white-space:nowrap;display:none;min-width:32px;text-align:center}
+
+/* Duration row */
+.duration-row{display:flex;align-items:center;gap:6px;padding:4px 0}
+.duration-row label{font-size:12px;color:#fff;white-space:nowrap}
+.duration-row input[type=number]{width:90px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;border-radius:6px;padding:4px 8px;font:12px/1 system-ui,sans-serif}
+.duration-row input[type=number]:focus{outline:none;border-color:rgba(255,215,0,.4)}
+
+/* Wizard overlay */
+#wizard-overlay{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .4s}
+#wizard-overlay.hidden{opacity:0;pointer-events:none}
+#save-overlay{position:fixed;inset:0;z-index:2147483645;background:rgba(2,3,10,.9);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s}
+#save-overlay.hidden{opacity:0;pointer-events:none}
+.wizard-box{background:rgba(11,14,34,.92);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px 24px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto}
+.wizard-box h2{margin:0 0 4px;font-size:18px;color:#ffd65a}
+.wizard-box p{color:rgba(255,255,255,.6);font-size:13px;margin:0 0 16px}
+.wizard-step{display:none}
+.wizard-step.active{display:block}
+.wizard-step h3{margin:0 0 10px;font-size:15px;color:#fff}
+.wizard-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.06);border-radius:8px;margin:4px 0;cursor:pointer;transition:.15s}
+.wizard-option:hover{border-color:rgba(255,215,0,.2);background:rgba(255,215,0,.04)}
+.wizard-option.selected{border-color:rgba(255,215,0,.3);background:rgba(255,215,0,.08)}
+.wizard-option input{margin:0}
+.wizard-option label{flex:1;font-size:13px;color:#fff;cursor:pointer}
+.wizard-btns{display:flex;gap:8px;margin-top:16px}
+.wizard-btns button{flex:1;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;cursor:pointer;font:600 13px/1 system-ui,sans-serif;transition:.15s}
+.wizard-btns .primary{background:rgba(255,215,0,.12);border-color:rgba(255,215,0,.25);color:#ffdc68}
+.wizard-btns .primary:hover{background:rgba(255,215,0,.2)}
+.wizard-btns .secondary{background:rgba(255,255,255,.06);color:#fff}
+.wizard-btns .secondary:hover{background:rgba(255,255,255,.12)}
+.wizard-btns .secondary:disabled{opacity:.3}
+
+/* Load config overlay */
+#load-overlay{position:fixed;inset:0;z-index:2147483645;background:rgba(2,3,10,.9);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s}
+#load-overlay.hidden{opacity:0;pointer-events:none}
+.load-box{background:#0b0e22;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px;max-width:520px;width:100%}
+.load-box h3{margin:0 0 4px;color:#ffd65a;font-size:16px}
+.load-box p{color:rgba(255,255,255,.5);font-size:12px;margin:0 0 10px}
+.load-box textarea{width:100%;height:160px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#e8ecff;border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+.load-box textarea:focus{outline:none;border-color:rgba(255,215,0,.4)}
+.load-btns{display:flex;gap:8px;margin-top:10px}
+.load-btns button{flex:1;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;cursor:pointer;font:600 12px/1 system-ui,sans-serif;transition:.15s}
+.load-btns .primary{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.2);color:#ffdc68}
+.load-btns .primary:hover{background:rgba(255,215,0,.18)}
+.load-btns .secondary{background:rgba(255,255,255,.06);color:#fff}
+.load-btns .secondary:hover{background:rgba(255,255,255,.12)}
+.load-error{color:#ff7a7a;font-size:11px;margin:4px 0 0;display:none}
+.load-select{width:100%;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#e8ecff;border-radius:6px;padding:8px;font:13px/1 system-ui,sans-serif;margin:0 0 8px}
+.load-select option{background:#0b0e22;color:#e8ecff}
+
+/* Guided tab */
+.guided-prompt{font-size:13px;color:#fff;margin:0 0 6px}
+.guided-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.guided-row select{flex:1;min-width:120px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#e8ecff;border-radius:6px;padding:6px 8px;font:13px/1 system-ui,sans-serif;transition:.15s}
+.guided-row select:hover{border-color:rgba(255,255,255,.2)}
+.guided-row select:focus{outline:none;border-color:rgba(255,215,0,.4);box-shadow:0 0 0 2px rgba(255,215,0,.1)}
+.guided-row select option{background:#0b0e22;color:#e8ecff}
+.guided-actions{display:flex;gap:6px;flex-shrink:0}
+.guided-btn{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 14px;cursor:pointer;font:600 13px/1 system-ui,sans-serif;transition:.15s;white-space:nowrap;min-height:36px}
+.guided-btn.keep{background:rgba(0,200,80,.12);border-color:rgba(0,200,80,.25);color:#5cf09e}
+.guided-btn.keep:hover{background:rgba(0,200,80,.2)}
+.guided-btn.revert{background:rgba(255,60,60,.1);border-color:rgba(255,60,60,.2);color:#ff7a7a}
+.guided-btn.revert:hover{background:rgba(255,60,60,.2)}
+.guided-btn:disabled{opacity:.3;pointer-events:none}
+.guided-btn .btn-icon{font-size:15px;vertical-align:middle;margin-right:3px}
+.guided-hint{font-size:11px;color:rgba(255,255,255,.6);margin:4px 0 0;font-style:italic;min-height:16px}
+
+/* Config summary */
+#config-summary{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0 0;min-height:28px;flex-shrink:0}
+.summary-chip{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:3px 10px;font:500 11px/1.4 system-ui,sans-serif;color:#fff}
+.summary-chip.preset-chip{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.15);color:#ffdc68}
+
+/* Bottom actions */
+#bottom-actions{display:flex;gap:6px;padding:6px 0 0;flex-shrink:0;border-top:1px solid rgba(255,255,255,.04)}
+.bottom-btn{flex:1;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#fff;border-radius:8px;padding:8px 10px;cursor:pointer;font:500 12px/1 system-ui,sans-serif;transition:.15s;min-height:36px;text-align-center}
+.bottom-btn:hover{background:rgba(255,255,255,.1)}
+.bottom-btn.primary{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.2);color:#ffdc68}
+.bottom-btn.primary:hover{background:rgba(255,215,0,.16)}
+.bottom-btn:disabled{opacity:.3;pointer-events:none}
+
+/* Toast */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,200,80,.9);color:#fff;padding:8px 18px;border-radius:10px;font:500 13px/1 system-ui,sans-serif;z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+
+/* Screen reader only */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Landscape phone adjustment */
+@media(max-height:500px) and (orientation:landscape){#preview{min-height:70vh}.controls-header{padding:4px 10px}.controls-header h1{font-size:13px}#builder-drawer{width:100vw;max-width:100vw}#tab-content{padding:6px 10px}.option-row{min-height:30px}.option-row label{min-width:70px;font-size:12px}.bottom-btn,.guided-btn{min-height:30px;padding:5px 8px;font-size:11px}}
+
+/* Scrollbar styling */
+#tab-content::-webkit-scrollbar{width:4px}
+#tab-content::-webkit-scrollbar-track{background:transparent}
+#tab-content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
+#workbench-panel{display:flex;flex:1;min-height:0;flex-direction:column}
+#feature-demo-panel{flex:1;min-height:0;overflow-y:auto;padding:12px;scrollbar-color:#8ea0f5 rgba(255,255,255,.08)}
+#feature-demo-panel[hidden],#workbench-panel[hidden]{display:none}
+.feature-mode-intro{display:grid;gap:6px;margin-bottom:12px}
+.feature-mode-intro label,.studio-feature-card h2{color:#ffd65a;font-weight:700}
+.feature-mode-intro select,.studio-feature-card select,.studio-feature-card input[type=text],.studio-feature-card input[type=number]{width:100%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:8px;padding:8px}
+.feature-mode-intro select option,.studio-feature-card select option,.studio-feature-row select option{background:#0b0e22;color:#fff}
+.studio-feature-card{display:grid;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(0,0,0,.16)}
+.studio-feature-card h2,.studio-feature-card p{margin:0}
+.studio-feature-card p{color:rgba(255,255,255,.6);font-size:12px;line-height:1.45}
+.studio-feature-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,2fr) auto;align-items:center;gap:10px}
+.studio-feature-row input[type=range]{width:100%;accent-color:#ffd65a}
+.studio-feature-value{min-width:48px;color:#ffe68d;text-align:right;font:600 12px/1 ui-monospace,monospace}
+.studio-feature-actions{display:flex;flex-wrap:wrap;gap:8px}
+.studio-feature-actions button,#studio-mode-btn{border:1px solid rgba(255,215,0,.25);background:rgba(255,215,0,.1);color:#ffdc68;border-radius:8px;padding:7px 11px;cursor:pointer;font:600 12px/1 system-ui,sans-serif}
+.studio-feature-actions button:hover,#studio-mode-btn:hover{background:rgba(255,215,0,.2)}
+.studio-mode-feature .drawer-header h1{color:#b9d9ff}
+.shell-picker{display:grid;gap:9px;width:100%}
+.shell-picker-actions{display:flex;flex-wrap:wrap;gap:6px}
+.shell-picker-actions button{border:1px solid rgba(255,215,0,.2);background:rgba(255,215,0,.08);color:#ffe27b;border-radius:7px;padding:6px 9px;cursor:pointer;font:600 11px/1 system-ui,sans-serif}
+.shell-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.shell-card{position:relative;display:grid!important;grid-template-rows:62px auto;min-width:0!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:9px;padding:6px!important;background:rgba(255,255,255,.025);cursor:pointer!important;overflow:hidden}
+.shell-card:hover{border-color:rgba(255,215,0,.32)!important;background:rgba(255,215,0,.05)}
+.shell-card.selected{border-color:rgba(255,215,0,.58)!important;background:rgba(255,215,0,.09);box-shadow:inset 0 0 16px rgba(255,215,0,.05)}
+.shell-card canvas{display:block;width:100%;height:62px;border-radius:6px;background:radial-gradient(circle at 50% 46%,rgba(28,38,72,.5),rgba(2,3,13,.9))}
+.shell-card span{padding-top:6px;color:#e9ecff;font-size:10px;line-height:1.2;text-align:center;white-space:normal}
+.shell-card input{position:absolute;top:7px;right:7px;width:16px!important;height:16px!important}
+.option-row.shell-picker-row{display:grid;align-items:start}
+.option-row.shell-picker-row>label{min-width:0}
+.option-row.shell-picker-row .opt-control{width:100%}
+@media(max-width:600px){.studio-feature-row{grid-template-columns:1fr}.studio-feature-value{text-align:left}}
+@media(max-width:600px){.shell-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><link rel="stylesheet" href="../config-editor.css"><script src="../config-editor-data.js"></script><script src="../config-editor-help.js"></script><script src="../config-editor.js"></script><link rel="stylesheet" href="../site-navigation.css"><script src="../site-navigation.js" defer></script></head><body data-site-page="workbench"><nav class="section-nav" aria-label="Documentation sections"><a href="../index.html#quick-start">Start</a><a href="../index.html#examples">Experiences</a><a href="../detailed-config-guide.html">Guide</a><a href="../examples/guided-builder.html?mode=workbench" class="active" aria-current="page">Workbench</a></nav>
+
+<section id="preview" role="img" aria-label="Live fireworks preview">
+  <div id="preview-inner"></div>
+  <div class="preview-watermark">Grand Fireworks v1.11.0</div>
+</section>
+
+<div id="controls">
+</div>
+
+<!-- Builder drawer overlay (everything) -->
+<div id="builder-drawer">
+  <div class="drawer-header">
+    <h1>🎆 Configuration Workbench</h1>
+    <div class="playback-group">
+      <button class="playback-btn" id="play-btn" title="Start">▶</button>
+      <button class="playback-btn" id="pause-btn" title="Pause">⏸</button>
+      <button class="playback-btn" id="stop-btn" title="Stop">⏹</button>
+      <button class="playback-btn" id="minimize-panel-btn" title="Minimize control panel">—</button>
+      <span id="countdown-timer"></span>
+    </div>
+  </div>
+  <div class="drawer-subhead">
+    <a class="back" href="../index.html" style="color:rgba(255,255,255,.6);background:rgba(8,10,25,.85);border:1px solid rgba(255,255,255,.15);padding:5px 10px;border-radius:8px;text-decoration:none;font-size:12px">← Documentation</a>
+    <button id="sound-btn" style="color:rgba(255,255,255,.6);background:rgba(8,10,25,.85);border:1px solid rgba(255,255,255,.15);padding:5px 10px;border-radius:8px;cursor:pointer;font-size:12px">🔇 Sound</button>
+    <button id="studio-mode-btn" title="Switch control panel">🔭 Feature Demo</button>
+    <button id="restart-btn">↻ Restart</button>
+  </div>
+  <div id="workbench-panel">
+  <div id="preset-bar" role="radiogroup" aria-label="Quick-start presets"></div>
+  <nav id="tab-bar" role="tablist" aria-label="Configuration sections"></nav>
+  <div id="tab-content"></div>
+  <div id="config-summary" aria-live="polite" aria-atomic="false"></div>
+  <div id="bottom-actions">
+    <button class="bottom-btn primary" id="copy-btn" title="Copy configuration code">📋 Copy</button>
+    <button class="bottom-btn" id="save-btn" title="Save current configuration">💾 Save</button>
+    <button class="bottom-btn" id="load-btn" title="Load a saved configuration">📂 Load</button>
+    <button class="bottom-btn" id="undo-btn" title="Undo last change">↩ Undo</button>
+    <button class="bottom-btn" id="reset-btn" title="Reset to starting preset">⟲ Reset</button>
+  </div>
+  </div>
+  <div id="feature-demo-panel" hidden>
+    <div class="feature-mode-intro">
+      <label for="studio-feature-select">Feature demo</label>
+      <select id="studio-feature-select">
+        <option value="depth">Depth-staged horizon</option>
+        <option value="shells">Shell showcase</option>
+        <option value="themes">Themes and styles</option>
+        <option value="text">Text fireworks</option>
+        <option value="showstoppers">Show Stoppers</option>
+        <option value="sound">Sound staging</option>
+      </select>
+    </div>
+    <div id="studio-feature-content"></div>
+  </div>
+</div>
+
+<button id="controls-toggle" type="button" title="Restore controls">🎛 Show control panel</button>
+<canvas id="panel-morph-canvas" aria-hidden="true"></canvas>
+
+<div id="toast"></div>
+<div id="live-announcer" class="sr-only" aria-live="polite"></div>
+
+<!-- Wizard overlay -->
+<div id="wizard-overlay">
+  <div class="wizard-box">
+    <h2>✨ Welcome!</h2>
+    <p>Let's set up your fireworks show in a few quick steps — or skip straight to the controls.</p>
+    <div id="wizard-step-0" class="wizard-step active">
+      <h3>How would you like to start?</h3>
+      <div class="wizard-option" data-action="walk">
+        <input type="radio" name="wiz-start" id="wiz-walk" checked>
+        <label for="wiz-walk">🎯 Walk me through the options — quick setup</label>
+      </div>
+      <div class="wizard-option" data-action="skip">
+        <input type="radio" name="wiz-start" id="wiz-skip">
+        <label for="wiz-skip">⚡ Take me straight to the controls — I know what I want</label>
+      </div>
+      <div class="wizard-option" data-action="load">
+        <input type="radio" name="wiz-start" id="wiz-load">
+        <label for="wiz-load">📂 Load a saved configuration</label>
+      </div>
+      <div class="wizard-btns">
+        <button class="primary" id="wiz-start-btn">Next →</button>
+      </div>
+    </div>
+    <div id="wizard-step-1" class="wizard-step">
+      <h3>🎨 Choose a color theme</h3>
+      <p>Pick a palette that sets the mood for your show.</p>
+      <div id="wiz-theme-options"></div>
+      <div class="wizard-btns">
+        <button class="secondary" id="wiz-back-1">← Back</button>
+        <button class="primary" id="wiz-next-1">Next →</button>
+      </div>
+    </div>
+    <div id="wizard-step-2" class="wizard-step">
+      <h3>💥 Pick a style</h3>
+      <p>Choose the overall feel — from subtle to spectacular.</p>
+      <div id="wiz-style-options"></div>
+      <div class="wizard-btns">
+        <button class="secondary" id="wiz-back-2">← Back</button>
+        <button class="primary" id="wiz-next-2">Next →</button>
+      </div>
+    </div>
+    <div id="wizard-step-3" class="wizard-step">
+      <h3>⏱️ Duration</h3>
+      <p>Should the show run forever or end after a while?</p>
+      <div class="wizard-option" data-value="continuous">
+        <input type="radio" name="wiz-duration" id="wiz-dur-cont" checked>
+        <label for="wiz-dur-cont">♾️ Run continuously — no end</label>
+      </div>
+      <div class="wizard-option" data-value="timed">
+        <input type="radio" name="wiz-duration" id="wiz-dur-timed">
+        <label for="wiz-dur-timed">⏳ End after a set time</label>
+      </div>
+      <div id="wiz-duration-ms" style="display:none;margin-top:8px">
+        <label style="font-size:13px;color:#fff">Duration (seconds): <input type="number" id="wiz-dur-value" value="10" min="2" max="60" step="1" style="width:80px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;border-radius:6px;padding:4px 8px"></label>
+      </div>
+      <div class="wizard-btns">
+        <button class="secondary" id="wiz-back-3">← Back</button>
+        <button class="primary" id="wiz-next-3">Next →</button>
+      </div>
+    </div>
+    <div id="wizard-step-4" class="wizard-step">
+      <h3>🏆 Grand finale</h3>
+      <p>Choose the final show stopper, or keep this show open-ended.</p>
+      <div class="wizard-option" data-value="grand-finale">
+        <input type="radio" name="wiz-finale" id="wiz-fin-grand">
+        <label for="wiz-fin-grand">🎆 Add a Grand Finale!</label>
+      </div>
+      <div class="wizard-option" data-value="world-ender">
+        <input type="radio" name="wiz-finale" id="wiz-fin-world">
+        <label for="wiz-fin-world">🌍 Add a World Ender</label>
+      </div>
+      <div class="wizard-option" data-value="none">
+        <input type="radio" name="wiz-finale" id="wiz-fin-no" checked>
+        <label for="wiz-fin-no">❌ No finale, just the show</label>
+      </div>
+      <div class="wizard-btns">
+        <button class="secondary" id="wiz-back-4">← Back</button>
+        <button class="primary" id="wiz-next-4">Next →</button>
+      </div>
+    </div>
+    <div id="wizard-step-5" class="wizard-step">
+      <h3>📝 Text firework</h3>
+      <p>Show a special message at the end?</p>
+      <div class="wizard-option" data-value="true">
+        <input type="radio" name="wiz-text" id="wiz-txt-yes">
+        <label for="wiz-txt-yes">✏️ Yes, display a message</label>
+      </div>
+      <div id="wiz-text-msg" style="display:none;margin-top:8px">
+        <input type="text" id="wiz-text-value" value="✨ Grand Fireworks!" placeholder="Your message..." style="width:100%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;border-radius:6px;padding:6px 10px;font:13px/1 system-ui,sans-serif">
+      </div>
+      <div class="wizard-option" data-value="false">
+        <input type="radio" name="wiz-text" id="wiz-txt-no" checked>
+        <label for="wiz-txt-no">🚫 No text firework</label>
+      </div>
+      <div class="wizard-btns">
+        <button class="secondary" id="wiz-back-5">← Back</button>
+        <button class="primary" id="wiz-finish">🎉 Finish setup!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Save config prompt -->
+<div id="save-overlay" class="hidden">
+  <div class="load-box" style="max-width:380px">
+    <h3>💾 Save Configuration</h3>
+    <p>Name your configuration so you can load it later.</p>
+    <input type="text" id="save-name-input" placeholder="My awesome show" style="width:100%;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#e8ecff;border-radius:8px;padding:10px;font:13px/1 system-ui,sans-serif">
+    <div class="load-error" id="save-error" style="display:none">⚠️ Please enter a name.</div>
+    <div class="load-btns">
+      <button class="primary" id="save-confirm">Save</button>
+      <button class="secondary" id="save-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Load config overlay -->
+<div id="load-overlay" class="hidden">
+  <div class="load-box">
+    <h3>📂 Load Configuration</h3>
+
+    <div id="load-saved-section">
+      <p style="font-size:12px;color:rgba(255,255,255,.5);margin:0 0 6px">Saved configurations</p>
+      <div style="display:flex;gap:6px">
+        <select id="load-saved-select" class="load-select" style="flex:1;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#e8ecff;border-radius:6px;padding:8px;font:13px/1 system-ui,sans-serif">
+          <option value="">— No saved configs —</option>
+        </select>
+        <button class="bottom-btn" id="load-saved-apply" disabled style="flex:0 0 auto;padding:8px 14px">Load</button>
+        <button class="bottom-btn" id="load-saved-del" disabled style="flex:0 0 auto;padding:8px 14px" title="Delete this saved config">🗑️</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.06);margin:10px 0;padding-top:10px">
+      <p style="font-size:12px;color:rgba(255,255,255,.5);margin:0 0 6px">Or paste a configuration object</p>
+      <textarea id="load-textarea" placeholder='{&#10;  "baseStyle": "spectacle",&#10;  "colorTheme": "festival",&#10;  ...&#10;}' spellcheck="false"></textarea>
+    </div>
+
+    <div class="load-error" id="load-error">⚠️ Invalid configuration — please check your JSON.</div>
+    <div class="load-btns">
+      <button class="primary" id="load-apply">Apply</button>
+      <button class="secondary" id="load-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../dist/GrandFireworks.min.js"></script>
+<script>
+/* ===========================================================
+   Grand Fireworks JS — Guided Builder
+   =========================================================== */
+'use strict';
+
+/* ---------- utilities ---------- */
+const $ = (s, p) => (p || document).querySelector(s);
+const $$ = (s, p) => [...(p || document).querySelectorAll(s)];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function deepMerge(a, b) {
+  const o = { ...a };
+  for (const k of Object.keys(b || {})) {
+    o[k] = a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])
+        && b[k] && typeof b[k] === 'object' && !Array.isArray(b[k])
+      ? deepMerge(a[k], b[k])
+      : b[k];
+  }
+  return o;
+}
+
+function setDeep(obj, path, val) {
+  const parts = path.split('.');
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+    cur = cur[parts[i]];
+  }
+  cur[parts[parts.length - 1]] = val;
+}
+
+function getDeep(obj, path) {
+  const parts = path.split('.');
+  let cur = obj;
+  for (const p of parts) { if (cur == null || typeof cur !== 'object') return undefined; cur = cur[p]; }
+  return cur;
+}
+
+// textFirework.tilt is one angle or a [from, to] range. The Workbench shows it
+// as two sliders, so read either shape as a pair and write back a single number
+// when both ends match.
+function textTiltRange(config) {
+  const tilt = getDeep(config, 'textFirework.tilt');
+  const [from, to] = Array.isArray(tilt) ? tilt : [tilt, tilt];
+  return [Number(from) || 0, Number(to) || 0];
+}
+
+function applyTextTilt(config, end, degrees, fireworks) {
+  const range = textTiltRange(config);
+  range[end] = degrees;
+  const tilt = range[0] === range[1] ? range[0] : range;
+  config.textFirework = deepMerge(config.textFirework || {}, { tilt });
+  fireworks.setOptions({ textFirework: { tilt } });
+}
+
+function shallowEqual(a, b) {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every(k => a[k] === b[k]);
+}
+
+/* ---------- presets ---------- */
+const PRESET_DEFS = [
+  { id: 'balanced',    label: 'Balanced',       icon: '⚖️',  config: { baseStyle: 'medium',   performance: { preset: 'high' } } },
+  { id: 'subtle',      label: 'Subtle',         icon: '🌙',  config: { baseStyle: 'thin',     performance: { preset: 'low' }, visuals: { opacity: .6 } } },
+  { id: 'classic',     label: 'Classic',        icon: '🕰️', config: { baseStyle: 'classic',  performance: { preset: 'medium' } } },
+  { id: 'cinematic',   label: 'Cinematic realism', icon: '🌙', config: { baseStyle: 'cinematic', performance: { preset: 'high' } } },
+  { id: 'bold',        label: 'Bold',           icon: '💪',  config: { baseStyle: 'bold',     performance: { preset: 'high' } } },
+  { id: 'spectacle',   label: 'Spectacle',      icon: '🎆',  config: { baseStyle: 'spectacle', performance: { preset: 'ultra' } } },
+  { id: 'mobile',      label: 'Mobile Friendly', icon: '📱', config: { baseStyle: 'medium',   performance: { preset: 'low' }, show: { maxParticles: 1000, maxRockets: 3 } } }
+];
+// These entries are valid states that can be loaded by saved configs or the
+// wizard, but are not duplicated as buttons in the preset bar.
+const HIDDEN_PRESETS = [
+  { id: 'oldSchool', label: 'Old School', icon: '📟', config: { baseStyle: 'oldSchool' } },
+  { id: 'custom', label: 'Custom configuration', icon: '⚙️', config: {} }
+];
+const PRESET_MAP = Object.fromEntries(
+  [...PRESET_DEFS, ...HIDDEN_PRESETS].map(p => [p.id, p])
+);
+
+const MIXED_STYLE_DEFAULTS = {
+  classic: 15,
+  oldSchool: 10,
+  thin: 15,
+  medium: 20,
+  cinematic: 20,
+  bold: 10,
+  spectacle: 10
+};
+
+const MIXED_STYLE_LABELS = {
+  classic: 'Classic',
+  oldSchool: 'Old School',
+  thin: 'Thin',
+  medium: 'Medium',
+  cinematic: 'Cinematic',
+  bold: 'Bold',
+  spectacle: 'Spectacle'
+};
+
+function balanceMixedStyles(current, changedStyle, requestedValue) {
+  const styles = Object.keys(MIXED_STYLE_DEFAULTS);
+  const changedValue = Math.max(0, Math.min(100, Math.round(requestedValue)));
+  const remaining = 100 - changedValue;
+  const others = styles.filter(style => style !== changedStyle);
+  const weights = others.map(style =>
+    Math.max(0, Number(current?.[style] ?? MIXED_STYLE_DEFAULTS[style]))
+  );
+  const weightTotal = weights.reduce((total, value) => total + value, 0);
+  const raw = weights.map(value =>
+    weightTotal > 0 ? (value / weightTotal) * remaining : remaining / others.length
+  );
+  const balanced = { [changedStyle]: changedValue };
+  let assigned = 0;
+
+  others.forEach((style, index) => {
+    balanced[style] = Math.floor(raw[index]);
+    assigned += balanced[style];
+  });
+
+  raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+    .slice(0, remaining - assigned)
+    .forEach(({ index }) => {
+      balanced[others[index]] += 1;
+    });
+
+  return balanced;
+}
+
+function applyMixedStyleRatio(config, changedStyle, value, fireworks) {
+  const balanced = balanceMixedStyles(
+    config.mixedStyles || MIXED_STYLE_DEFAULTS,
+    changedStyle,
+    value
+  );
+  config.mixedStyles = balanced;
+  fireworks.setOptions({ mixedStyles: balanced });
+
+  for (const [style, ratio] of Object.entries(balanced)) {
+    const input = document.getElementById(`opt-mixedStyles.${style}`);
+    if (!input) continue;
+    input.value = ratio;
+    const output = input.nextElementSibling;
+    if (output) output.textContent = `${ratio}%`;
+  }
+}
+
+/* ---------- section definitions ---------- */
+const SECTIONS = {
+  guided: {
+    icon: '✨', label: 'Guided',
+    desc: 'Pick one thing to change, preview it, then keep or revert.',
+    options: [
+      { id: 'style',       label: 'Style',           type: 'select', updateMode: 'live',
+        // Values must match the engine's STYLES keys exactly (oldSchool is camelCase);
+        // an unknown name silently falls back to Medium.
+        choices: [['Classic','classic'],['Old School','oldSchool'],['Thin','thin'],['Medium','medium'],['🌙 Cinematic realism','cinematic'],['Bold','bold'],['Spectacle','spectacle'],['🎲 Mixed styles','mixed']].map(([label, value]) => ({ label, value })),
+        apply: (c, v, fw) => { fw.setStyle(v); c.baseStyle = v; },
+        summary: v => `${PRESET_MAP[v] ? PRESET_MAP[v].icon + ' ' : ''}${v.charAt(0).toUpperCase()+v.slice(1)} style`,
+        tooltip: 'Overall look and feel — changes visuals and show behavior together' },
+      { id: 'colorTheme',  label: 'Color theme',     type: 'select', updateMode: 'live',
+        choices: [
+          { label: '🌈 Default', value: 'default' }, { label: '❄️ Ice Blue', value: 'iceBlue' },
+          { label: '🔥 Ember Red', value: 'emberRed' }, { label: '💚 Neon Green', value: 'neonGreen' },
+          { label: '☀️ Golden Sun', value: 'goldenSun' }, { label: '👑 Royal Purple', value: 'royalPurple' },
+          { label: '🎉 Festival', value: 'festival' }
+        ],
+        apply: (c, v, fw) => { fw.setColorTheme(v); c.colorTheme = v; },
+        summary: v => { const m = { default:'🌈 Default', iceBlue:'❄️ Ice Blue', emberRed:'🔥 Ember Red', neonGreen:'💚 Neon Green', goldenSun:'☀️ Golden Sun', royalPurple:'👑 Royal Purple', festival:'🎉 Festival' }; return m[v] || v; },
+        tooltip: 'Color palette for all fireworks bursts' },
+      { id: 'fireworks',   label: 'Firework amount', type: 'select', updateMode: 'live',
+        choices: [
+          { label: '🙈 Minimal', value: JSON.stringify({maxRockets:2, launchInterval:1200}) },
+          { label: '🌱 Fewer',   value: JSON.stringify({maxRockets:4, launchInterval:900}) },
+          { label: '⚖️ Balanced', value: JSON.stringify({maxRockets:6, launchInterval:750}) },
+          { label: '🚀 More',    value: JSON.stringify({maxRockets:10, launchInterval:550}) },
+          { label: '🤯 Maximum', value: JSON.stringify({maxRockets:14, launchInterval:350}) }
+        ],
+        apply: (c, v, fw) => { const o = JSON.parse(v); c.show = deepMerge(c.show || {}, o); fw.setOptions({ show: o }); },
+        summary: v => { const o = JSON.parse(v); return `Fireworks: ${o.maxRockets} rockets`; },
+        tooltip: 'How many rockets launch at once and how often' },
+      { id: 'density',     label: 'Particle density',  type: 'select', updateMode: 'live',
+        choices: [
+          { label: '🌬️ Light', value: '1500' }, { label: '⚖️ Balanced', value: '3000' },
+          { label: '💥 Dense', value: '5000' }, { label: '✨ Spectacular', value: '8000' }
+        ],
+        apply: (c, v, fw) => { const n = Number(v); c.show = deepMerge(c.show||{}, {maxParticles:n}); fw.setOptions({show:{maxParticles:n}}); },
+        summary: v => `Particles: ${v}`,
+        tooltip: 'Number of particles per explosion' },
+      { id: 'launchSpeed', label: 'Launch speed',   type: 'select', updateMode: 'live',
+        choices: [
+          { label: '😌 Relaxed', value: '1200' }, { label: '⚖️ Normal', value: '750' },
+          { label: '⚡ Fast',     value: '550' }, { label: '🔥 Intense',  value: '350' }
+        ],
+        apply: (c, v, fw) => { const n = Number(v); c.show = deepMerge(c.show||{}, {launchInterval:n}); fw.setOptions({show:{launchInterval:n}}); },
+        summary: v => `Speed: ${v}ms interval`,
+        tooltip: 'How fast rockets launch — lower = faster' },
+      { id: 'speedMultiplier', label: 'Overall speed', type: 'select', updateMode: 'live',
+        choices: [
+          { label: '🌙 Slow motion (60%)', value: '.6' }, { label: '🎬 Cinematic (80%)', value: '.8' },
+          { label: '⚖️ Normal (100%)', value: '1' }, { label: '⚡ Quick (125%)', value: '1.25' },
+          { label: '🔥 Fast (150%)', value: '1.5' }
+        ],
+        apply: (c, v, fw) => { const n = Number(v); c.speedMultiplier = n; fw.setOptions({speedMultiplier:n}); },
+        summary: v => `Overall speed: ${Math.round(Number(v) * 100)}%`,
+        tooltip: 'Scales rocket flight, bursts, particles, shimmer, flashes, and secondary effects together' },
+      { id: 'trails',      label: 'Trails',         type: 'toggle', updateMode: 'live',
+        apply: (c, v, fw) => { c.visuals = deepMerge(c.visuals||{}, {trails:v}); fw.setOptions({visuals:{trails:v}}); },
+        summary: v => v ? 'Trails on' : 'Trails off',
+        tooltip: 'Luminous motion trails behind particles' },
+      { id: 'glow',        label: 'Glow',           type: 'select', updateMode: 'live',
+        choices: [
+          { label: '🌫️ Low', value: '.7' }, { label: '⚖️ Medium', value: '1.25' },
+          { label: '💡 High', value: '1.9' }
+        ],
+        apply: (c, v, fw) => { const n = Number(v); c.visuals = deepMerge(c.visuals||{}, {bloom:n}); fw.setOptions({visuals:{bloom:n}}); },
+        summary: v => `Glow: ${v}`,
+        tooltip: 'Brightness of the glow around explosions' },
+      { id: 'stars',       label: 'Stars',          type: 'select', updateMode: 'live',
+        choices: [
+          { label: '❌ Off', value: '0' }, { label: '⭐ Few', value: '.05' },
+          { label: '🌟🌟 Some', value: '.12' }, { label: '🌟🌟🌟 Many', value: '.2' }
+        ],
+        apply: (c, v, fw) => { const n = Number(v); c.visuals = deepMerge(c.visuals||{}, {starChance:n}); fw.setOptions({visuals:{starChance:n}}); },
+        summary: v => v === '0' ? 'Stars off' : `Stars: ${v}`,
+        tooltip: 'Chance each particle gets a sharp star core' },
+      { id: 'performance', label: 'Performance',    type: 'select', updateMode: 'restart',
+        choices: [
+          { label: '📱 Mobile', value: 'low' }, { label: '⚖️ Balanced', value: 'medium' },
+          { label: '🎯 High Quality', value: 'high' }, { label: '🚀 Ultra', value: 'ultra' }
+        ],
+        apply: (c, v, fw) => { c.performance = deepMerge(c.performance||{}, {preset:v}); },
+        summary: v => { const m = { low:'📱 Mobile', medium:'⚖️ Balanced', high:'🎯 High Quality', ultra:'🚀 Ultra' }; return `Perf: ${m[v]||v}`; },
+        tooltip: 'Quality/capacity preset — affects FPS, particles, and DPR cap' },
+      { id: 'finale',      label: 'Grand Finale',    type: 'toggle', updateMode: 'live',
+        apply: (c, v, fw) => { c.finale = deepMerge(c.finale||{}, {enabled:v}); fw.setOptions({finale:{enabled:v}}); },
+        summary: v => v ? 'Finale on' : 'Finale off',
+        tooltip: 'Trigger a choreographed grand finale on stop or duration end' }
+    ]
+  },
+  visuals: {
+    icon: '🎨', label: 'Visuals',
+    desc: 'Control how bursts look — trails, glow, stars, and flash effects.',
+    options: [
+      { id: 'visuals.opacity',          label: 'Opacity',           type: 'number', min: 0, max: 1, step: .05, def: 1, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {opacity:v}); fw.setOptions({visuals:{opacity:v}}); },
+        tooltip: 'Overall fireworks transparency' },
+      { id: 'visuals.trails',           label: 'Trails',            type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {trails:v}); fw.setOptions({visuals:{trails:v}}); },
+        tooltip: 'Luminous motion trails behind particles' },
+      { id: 'visuals.trailFade',        label: 'Trail fade',        type: 'number', min: .03, max: 1, step: .01, def: .115, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {trailFade:v}); fw.setOptions({visuals:{trailFade:v}}); },
+        tooltip: 'How quickly trails fade — lower = longer tails' },
+      { id: 'visuals.bloom',            label: 'Glow (bloom)',      type: 'number', min: .5, max: 10, step: .05, def: 1.25, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {bloom:v}); fw.setOptions({visuals:{bloom:v}}); },
+        tooltip: 'Glow intensity around explosions' },
+      { id: 'visuals.rocketExhaust',    label: 'Rocket exhaust',    type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {rocketExhaust:v}); fw.setOptions({visuals:{rocketExhaust:v}}); },
+        tooltip: 'Sparks trailing behind ascending rockets' },
+      { id: 'visuals.explosionFlashes', label: 'Explosion flashes', type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {explosionFlashes:v}); fw.setOptions({visuals:{explosionFlashes:v}}); },
+        tooltip: 'Bright flash at each burst point' },
+      { id: 'visuals.starChance',       label: 'Star chance',       type: 'number', min: 0, max: .3, step: .01, def: .08, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {starChance:v}); fw.setOptions({visuals:{starChance:v}}); },
+        tooltip: 'Probability each particle gets a sharp star core' },
+      { id: 'visuals.groupedSalvos',    label: 'Grouped salvos',    type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {groupedSalvos:v}); fw.setOptions({visuals:{groupedSalvos:v}}); },
+        tooltip: 'Occasional coordinated multi-rocket launches' },
+      { id: 'visuals.secondaryCrackle', label: 'Crackle',           type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {secondaryCrackle:v}); fw.setOptions({visuals:{secondaryCrackle:v}}); },
+        tooltip: 'Delayed micro-explosions inside certain shells' },
+      { id: 'visuals.zoom',             label: 'View zoom',         type: 'number', min: .1, max: 4, step: .05, def: 1, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.visuals = deepMerge(c.visuals||{}, {zoom:v}); fw.setZoom(v); },
+        tooltip: 'Viewport scale: lower values pull back to reveal more of the launch horizon' },
+      ...Object.entries(MIXED_STYLE_DEFAULTS).map(([style, value]) => ({
+        id: `mixedStyles.${style}`,
+        label: `Mix: ${MIXED_STYLE_LABELS[style]}`,
+        type: 'number',
+        min: 0,
+        max: 100,
+        step: 1,
+        def: value,
+        slider: true,
+        unit: '%',
+        updateMode: 'live',
+        apply: (config, ratio, fireworks) =>
+          applyMixedStyleRatio(config, style, ratio, fireworks),
+        tooltip: `Percentage of ${MIXED_STYLE_LABELS[style]} shells in Mixed style. All ratios always total 100%.`
+      })),
+      { id: 'bg',                       label: 'Background',        type: 'toggle', def: false, updateMode: 'restart',
+        apply: (c,v,fw) => { if(v) c.background = {value:'linear-gradient(#101a4b,#040714)',opacity:1}; else c.background = false; },
+        tooltip: 'Show a dark gradient background behind fireworks' }
+    ]
+  },
+  sound: {
+    icon: '🔊', label: 'Sound',
+    desc: 'Mix the synthesized launch, boom, crackle, ambience, and stereo behaviour.',
+    options: [
+      { id: 'sound.enabled', label: 'Enabled', type: 'toggle', def: false, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{enabled:v}); fw.setOptions({sound:{enabled:v}}); }, tooltip: 'Sound must be enabled from a user interaction before the browser can play it' },
+      { id: 'sound.volume', label: 'Volume', type: 'number', min: 0, max: 1, step: .05, def: 1, slider: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{volume:v}); fw.setOptions({sound:{volume:v}}); }, tooltip: 'Master synthesized-fireworks volume' },
+      { id: 'sound.ambience', label: 'Ambience', type: 'number', min: 0, max: .05, step: .001, def: .005, slider: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{ambience:v}); fw.setOptions({sound:{ambience:v}}); }, tooltip: 'Quiet background atmosphere beneath the fireworks' },
+      { id: 'sound.stereo', label: 'Stereo pan', type: 'toggle', def: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{stereo:v}); fw.setOptions({sound:{stereo:v}}); }, tooltip: 'Pan launches and bursts across the stereo field' },
+      { id: 'sound.whistleChance', label: 'Whistle chance', type: 'number', min: 0, max: .3, step: .01, def: .03, slider: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{whistleChance:v}); fw.setOptions({sound:{whistleChance:v}}); }, tooltip: 'Chance a shell uses a rising whistle launch sound' },
+      { id: 'sound.boomStyle', label: 'Boom character', type: 'select', def: 'mixed', updateMode: 'live',
+        choices: [{label:'🎲 Mixed',value:'mixed'},{label:'💥 Classic',value:'classic'},{label:'🌊 Deep',value:'deep'},{label:'🧨 Artillery',value:'artillery'},{label:'💥💥 Double thump',value:'double'},{label:'🌩️ Rolling',value:'rolling'}],
+        apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{boomStyle:v}); fw.setOptions({sound:{boomStyle:v}}); },
+        tooltip: 'The character of explosion booms. Mixed picks a different character per shell.' },
+      { id: 'sound.boomVariation', label: 'Boom variation', type: 'number', min: 0, max: .5, step: .01, def: .25, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{boomVariation:v}); fw.setOptions({sound:{boomVariation:v}}); },
+        tooltip: 'How much each boom varies in length, tone, and punch. 0 is consistent; 0.5 is very varied.' },
+      { id: 'sound.finaleRhythm', label: 'Finale rhythm', type: 'toggle', def: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{finaleRhythm:v}); fw.setOptions({sound:{finaleRhythm:v}}); }, tooltip: 'Add the rhythmic boom pattern beneath the finale' },
+      { id: 'sound.maxVoices', label: 'Voice limit', type: 'number', min: 4, max: 64, step: 1, def: 36, slider: true, updateMode: 'live', apply: (c,v,fw) => { c.sound=deepMerge(c.sound||{},{maxVoices:v}); fw.setOptions({sound:{maxVoices:v}}); }, tooltip: 'Maximum concurrent synthesized sounds' }
+    ]
+  },
+  show: {
+    icon: '🚀', label: 'Show',
+    desc: 'Control which shell types launch and how they spread.',
+    options: [
+      { id: 'show.intensity',      label: 'Intensity',       type: 'number', min: .1, max: 3, step: .1, def: 1, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {intensity:v}); fw.setOptions({show:{intensity:v}}); },
+        tooltip: 'Multiplier for overall launch frequency' },
+      { id: 'show.openingSalvo',   label: 'Opening salvo',   type: 'number', min: 1, max: 20, step: 1, def: 6, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {openingSalvo:v}); fw.setOptions({show:{openingSalvo:v}}); },
+        tooltip: 'Rockets launched immediately when show starts' },
+      { id: 'show.maxRockets',     label: 'Max rockets',     type: 'number', min: 1, max: 25, step: 1, def: null, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {maxRockets:v}); fw.setOptions({show:{maxRockets:v}}); },
+        tooltip: 'Maximum simultaneous rockets (blank = preset)' },
+      { id: 'show.maxParticles',   label: 'Max particles',   type: 'number', min: 100, max: 10000, step: 100, def: null, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {maxParticles:v}); fw.setOptions({show:{maxParticles:v}}); },
+        tooltip: 'Maximum active particles (blank = preset)' },
+      { id: 'show.launchInterval', label: 'Launch interval', type: 'number', min: 100, max: 3000, step: 50, def: null, slider: true, unit: ' ms', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {launchInterval:v}); fw.setOptions({show:{launchInterval:v}}); },
+        tooltip: 'ms between automatic launches (blank = preset)' },
+      { id: 'show.launchSpread',   label: 'Launch spread',   type: 'number', min: 0, max: 1, step: .05, def: .55, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {launchSpread:v}); fw.setOptions({show:{launchSpread:v}}); },
+        tooltip: 'Horizontal spread of launch positions' },
+      { id: 'show.launchHorizon',  label: 'Launch horizon',  type: 'number', min: .5, max: 20, step: .5, def: 1, slider: true, unit: ' sw', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {launchHorizon:v}); fw.setOptions({show:{launchHorizon:v}}); },
+        tooltip: 'Total launch area in screen widths; zoom out to reveal more of it' },
+      { id: 'show.minShellScale', label: 'Smallest shell', type: 'number', min: .25, max: 2, step: .05, def: 1, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {minShellScale:v}); fw.setOptions({show:{minShellScale:v}}); },
+        tooltip: 'Smallest random apparent scale used for an individual firework' },
+      { id: 'show.maxShellScale', label: 'Largest shell', type: 'number', min: .25, max: 2, step: .05, def: 1, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {maxShellScale:v}); fw.setOptions({show:{maxShellScale:v}}); },
+        tooltip: 'Largest random apparent scale used for an individual firework' },
+      { id: 'show.grandFinaleShellChance', label: 'Finale bomb chance', type: 'number', min: 0, max: .25, step: .01, def: 0, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {grandFinaleShellChance:v}); fw.setOptions({show:{grandFinaleShellChance:v}}); },
+        tooltip: 'Probability from 0 to .25; .05 means 5%. Never launches the World Ender' },
+      { id: 'show.zAngleRange',    label: 'Depth angle',     type: 'number', min: 0, max: 45, step: 1, def: 25, slider: true, unit: '°', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {zAngleRange:v}); fw.setOptions({show:{zAngleRange:v}}); },
+        tooltip: 'Maximum near/far drift while a shell climbs, in degrees' },
+      { id: 'show.zAngleStrength', label: 'Depth strength',  type: 'number', min: 0, max: 3, step: .1, def: .8, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {zAngleStrength:v}); fw.setOptions({show:{zAngleStrength:v}}); },
+        tooltip: 'How strongly shells stage into near and distant layers' },
+      { id: 'show.angleRange',     label: 'Angle range',     type: 'number', min: 0, max: 45, step: 1, def: 14, slider: true, unit: '°', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {angleRange:v}); fw.setOptions({show:{angleRange:v}}); },
+        tooltip: 'Max launch-angle variation in degrees' },
+      { id: 'show.angleStrength',  label: 'Angle strength',  type: 'number', min: 0, max: 3, step: .1, def: 1, slider: true, unit: '×', updateMode: 'live',
+        apply: (c,v,fw) => { c.show = deepMerge(c.show||{}, {angleStrength:v}); fw.setOptions({show:{angleStrength:v}}); },
+        tooltip: 'How strongly angle affects horizontal motion' },
+      { id: 'show.enabledTypes',   label: 'Shell types',     type: 'shell-picker', updateMode: 'live',
+        apply: (c,v,fw) => { const types = Array.isArray(v) && v.length ? v : ['grand_peony']; c.show = deepMerge(c.show||{}, {enabledTypes:types}); fw.setOptions({show:{enabledTypes:types}}); },
+        summary: v => `Shell types: ${Array.isArray(v) ? v.length : 15} selected`,
+        tooltip: 'Choose any combination of shell varieties using the visual previews' }
+    ]
+  },
+  performance: {
+    icon: '⚡', label: 'Perf',
+    desc: 'Quality and capacity settings — balance visuals with device performance.',
+    options: [
+      { id: 'performance.preset',              label: 'Preset',              type: 'select', updateMode: 'restart',
+        choices: [{label:'📱 Mobile',value:'low'},{label:'⚖️ Balanced',value:'medium'},{label:'🎯 High Quality',value:'high'},{label:'🚀 Ultra',value:'ultra'}],
+        apply: (c,v) => { c.performance = deepMerge(c.performance||{}, {preset:v}); },
+        tooltip: 'Coordinated quality/capacity tier' },
+      { id: 'performance.adaptive',            label: 'Adaptive',            type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.performance = deepMerge(c.performance||{}, {adaptive:v}); fw.setOptions({performance:{adaptive:v}}); },
+        tooltip: 'Automatically reduce quality when FPS drops' },
+      { id: 'performance.pauseWhenHidden',     label: 'Pause hidden',        type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.performance = deepMerge(c.performance||{}, {pauseWhenHidden:v}); fw.setOptions({performance:{pauseWhenHidden:v}}); },
+        tooltip: 'Pause when browser tab is hidden' },
+      { id: 'performance.pauseWhenOffscreen',  label: 'Pause offscreen',    type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.performance = deepMerge(c.performance||{}, {pauseWhenOffscreen:v}); fw.setOptions({performance:{pauseWhenOffscreen:v}}); },
+        tooltip: 'Pause when contained element is not visible' },
+      { id: 'performance.respectReducedMotion', label: 'Reduced motion',    type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.performance = deepMerge(c.performance||{}, {respectReducedMotion:v}); fw.setOptions({performance:{respectReducedMotion:v}}); },
+        tooltip: 'Honor the reduced-motion accessibility preference' }
+    ]
+  },
+  finale: {
+    icon: '🏆', label: 'Finale',
+    desc: 'Configure the choreographed grand finale sequence.',
+    options: [
+      { id: 'finale.enabled',          label: 'Enabled',          type: 'toggle', def: false, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {enabled:v}); fw.setOptions({finale:{enabled:v}}); },
+        tooltip: 'Trigger finale on stop or duration end' },
+      { id: 'finale.type',             label: 'Type',             type: 'select', updateMode: 'live',
+        choices: [{label:'Super Grand Finale',value:'super-grand-finale'},{label:'World Ender',value:'world-ender'}],
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {type:v}); fw.setOptions({finale:{type:v}}); },
+        tooltip: 'Finale choreography style' },
+      { id: 'finale.triggers',         label: 'Triggers',         type: 'select', updateMode: 'live',
+        choices: [{label:'Both (stop & duration)',value:'both'},{label:'Stop only',value:'stop-only'},{label:'Duration only',value:'duration-only'}],
+        apply: (c,v,fw) => { const arr = v === 'both' ? ['stop','duration'] : [v.replace('-only','')]; c.finale = deepMerge(c.finale||{}, {triggers:arr}); fw.setOptions({finale:{triggers:arr}}); },
+        tooltip: 'Events that can trigger the finale' },
+      { id: 'finale.trails',           label: 'Trail comets',     type: 'number', min: 3, max: 30, step: 1, def: 10, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {trails:v}); fw.setOptions({finale:{trails:v}}); },
+        tooltip: 'Number of outward-flying finale comets' },
+      { id: 'finale.trailFlight',      label: 'Trail flight',     type: 'number', min: 300, max: 3000, step: 50, def: 1100, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {trailFlight:v}); fw.setOptions({finale:{trailFlight:v}}); },
+        tooltip: 'Flight time before each comet explodes (ms)' },
+      { id: 'finale.burstScale',       label: 'Burst scale',      type: 'number', min: .4, max: 2, step: .1, def: 1, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {burstScale:v}); fw.setOptions({finale:{burstScale:v}}); },
+        tooltip: 'Density of secondary grand explosions' },
+      { id: 'finale.maxWaitBeforeLaunch', label: 'Max wait',      type: 'number', min: 500, max: 8000, step: 100, def: 3000, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {maxWaitBeforeLaunch:v}); fw.setOptions({finale:{maxWaitBeforeLaunch:v}}); },
+        tooltip: 'Max wait before finale carrier launches (ms)' },
+      { id: 'finale.finishDelay',      label: 'Finish delay',     type: 'number', min: 100, max: 3000, step: 50, def: 800, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {finishDelay:v}); fw.setOptions({finale:{finishDelay:v}}); },
+        tooltip: 'Extra finishing delay (ms)' },
+      { id: 'finale.maxDuration',      label: 'Max duration',     type: 'number', min: 2000, max: 20000, step: 500, def: 9000, updateMode: 'live',
+        apply: (c,v,fw) => { c.finale = deepMerge(c.finale||{}, {maxDuration:v}); fw.setOptions({finale:{maxDuration:v}}); },
+        tooltip: 'Safety limit for complete finale (ms)' }
+    ]
+  },
+  text: {
+    icon: '📝', label: 'Text',
+    desc: 'Configure text fireworks — messages rendered as dissolving particles.',
+    options: [
+      { id: 'textFirework.enabled',         label: 'Enabled',           type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {enabled:v}); fw.setOptions({textFirework:{enabled:v}}); },
+        tooltip: 'Enable or disable text firework capability' },
+      { id: 'textFirework.renderMode',      label: 'Render mode',       type: 'select', updateMode: 'live',
+        choices: [{label:'Hybrid (best)',value:'hybrid'},{label:'Crisp text',value:'crisp'},{label:'Particles only',value:'particles'}],
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {renderMode:v}); fw.setOptions({textFirework:{renderMode:v}}); },
+        tooltip: 'Text rendering: hybrid blends crisp + particle dissolve' },
+      { id: 'textFirework.maxCharacters',   label: 'Max chars',         type: 'number', min: 10, max: 200, step: 1, def: 72, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {maxCharacters:v}); fw.setOptions({textFirework:{maxCharacters:v}}); },
+        tooltip: 'Maximum accepted message length' },
+      { id: 'textFirework.maxLines',        label: 'Lines',             type: 'number', min: 1, max: 5, step: 1, def: 3, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {maxLines:v}); fw.setOptions({textFirework:{maxLines:v}}); syncTextLaunchInputs(v); },
+        tooltip: 'Maximum number of text lines' },
+      { id: 'textFirework.textAlign',       label: 'Justification',     type: 'select', def: 'center', updateMode: 'live',
+        choices: [{label:'⬅ Left',value:'left'},{label:'↔ Center',value:'center'},{label:'➡ Right',value:'right'}],
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {textAlign:v}); fw.setOptions({textFirework:{textAlign:v}}); },
+        tooltip: 'Align every configured text line to the left, center, or right edge of the text area' },
+      { id: 'textFirework.horizontalPosition', label: 'Horizontal position', type: 'number', min: 0, max: 1, step: .01, def: .5, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {horizontalPosition:v}); fw.setOptions({textFirework:{horizontalPosition:v}}); },
+        tooltip: 'Horizontal centre of the message as a fraction of the display width: 0 is the left edge, .5 the middle, 1 the right edge' },
+      { id: 'textFirework.verticalPosition', label: 'Vertical position', type: 'number', min: 0, max: 1, step: .01, def: .42, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {verticalPosition:v}); fw.setOptions({textFirework:{verticalPosition:v}}); },
+        tooltip: 'Vertical centre of the message as a fraction of the display height: 0 is the top edge, 1 the bottom' },
+      { id: 'textFirework.tiltFrom',        label: 'Tilt from',         type: 'number', min: -45, max: 45, step: 1, def: 0, slider: true, unit: '°', updateMode: 'live',
+        read: c => textTiltRange(c)[0],
+        apply: (c,v,fw) => applyTextTilt(c, 0, v, fw),
+        tooltip: 'One end of the tilt range in degrees; positive turns clockwise. Set From and To equal for a fixed tilt' },
+      { id: 'textFirework.tiltTo',          label: 'Tilt to',           type: 'number', min: -45, max: 45, step: 1, def: 0, slider: true, unit: '°', updateMode: 'live',
+        read: c => textTiltRange(c)[1],
+        apply: (c,v,fw) => applyTextTilt(c, 1, v, fw),
+        tooltip: 'Other end of the tilt range in degrees. Each launch picks a random angle between From and To' },
+      { id: 'textFirework.fontSize',        label: 'Font size',         type: 'number', min: 24, max: 200, step: 4, def: 92, slider: true, unit: ' px', updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {fontSize:v}); fw.setOptions({textFirework:{fontSize:v}}); },
+        tooltip: 'Text size in CSS pixels' },
+      { id: 'textFirework.particleSpacing', label: 'Particle spacing',  type: 'number', min: 1, max: 8, step: 1, def: 4, slider: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {particleSpacing:v}); fw.setOptions({textFirework:{particleSpacing:v}}); },
+        tooltip: 'Higher = fewer particles (better performance)' },
+      { id: 'textFirework.holdDuration',    label: 'Hold duration',     type: 'number', min: 200, max: 5000, step: 100, def: 1400, slider: true, unit: ' ms', updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {holdDuration:v}); fw.setOptions({textFirework:{holdDuration:v}}); },
+        tooltip: 'How long text stays readable before dissolving (ms)' },
+      { id: 'textFirework.dissolveStyle',   label: 'Dissolve style',    type: 'select', updateMode: 'live',
+        choices: [{label:'✨ Sparkle',value:'sparkle'},{label:'🎲 Random',value:'random'},{label:'⬅ Left to right',value:'left-to-right'},{label:'⬇ Top down',value:'top-down'}],
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {dissolveStyle:v}); fw.setOptions({textFirework:{dissolveStyle:v}}); },
+        tooltip: 'Order in which text particles release' },
+      { id: 'textFirework.colors',          label: 'Colours',           type: 'colors', def: ['#FFFFFF','#FFD700','#FF69B4'], updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {colors:v}); fw.setOptions({textFirework:{colors:v}}); },
+        tooltip: 'Visible colour swatches used by the text particles' },
+      { id: 'textFirework.shimmer',         label: 'Shimmer',           type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {shimmer:v}); fw.setOptions({textFirework:{shimmer:v}}); },
+        tooltip: 'Make text particles twinkle' },
+      { id: 'textFirework.exclusive',       label: 'Exclusive mode',    type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.textFirework = deepMerge(c.textFirework||{}, {exclusive:v}); fw.setOptions({textFirework:{exclusive:v}}); },
+        tooltip: 'Suppress regular launches while text is visible' }
+    ]
+  },
+  bg: {
+    icon: '🌙', label: 'BG',
+    desc: 'Fade transitions, background appearance, and overlay behavior.',
+    options: [
+      { id: 'transition.fadeIn',         label: 'Fade in',         type: 'number', min: 0, max: 3000, step: 50, def: 500, updateMode: 'live',
+        apply: (c,v,fw) => { c.transition = deepMerge(c.transition||{}, {fadeIn:v}); fw.setOptions({transition:{fadeIn:v}}); },
+        tooltip: 'Background fade-in time (ms)' },
+      { id: 'transition.fadeOut',        label: 'Fade out',        type: 'number', min: 0, max: 3000, step: 50, def: 400, updateMode: 'live',
+        apply: (c,v,fw) => { c.transition = deepMerge(c.transition||{}, {fadeOut:v}); fw.setOptions({transition:{fadeOut:v}}); },
+        tooltip: 'Effect fade-out time (ms)' },
+      { id: 'transition.easing',         label: 'Easing',          type: 'select', updateMode: 'live',
+        choices: [{label:'Ease out',value:'ease-out'},{label:'Ease',value:'ease'},{label:'Linear',value:'linear'},{label:'Ease in-out',value:'ease-in-out'}],
+        apply: (c,v,fw) => { c.transition = deepMerge(c.transition||{}, {easing:v}); fw.setOptions({transition:{easing:v}}); },
+        tooltip: 'CSS easing function for transitions' },
+      { id: 'transition.clearOnHide',    label: 'Clear on hide',   type: 'toggle', def: true, updateMode: 'live',
+        apply: (c,v,fw) => { c.transition = deepMerge(c.transition||{}, {clearOnHide:v}); fw.setOptions({transition:{clearOnHide:v}}); },
+        tooltip: 'Clear particles when effect hides' },
+      { id: 'background_',               label: 'BG enabled',      type: 'toggle', def: false, updateMode: 'restart',
+        apply: (c,v,fw) => { if(v) c.background = {value:'linear-gradient(#101a4b,#040714)',opacity:1}; else c.background = false; },
+        tooltip: 'Show a dark gradient background' },
+      { id: 'background.value',          label: 'BG value',        type: 'text', def: 'linear-gradient(#101a4b, #040714)', updateMode: 'restart',
+        apply: (c,v,fw) => { c.background = c.background && typeof c.background === 'object' ? deepMerge(c.background,{value:v}) : {value:v}; },
+        tooltip: 'CSS background value (gradient, color, or image)' },
+      { id: 'background.opacity',        label: 'BG opacity',      type: 'number', min: 0, max: 1, step: .05, def: 1, updateMode: 'restart',
+        apply: (c,v,fw) => { c.background = c.background && typeof c.background === 'object' ? deepMerge(c.background,{opacity:v}) : {opacity:v}; },
+        tooltip: 'Background layer opacity' }
+    ]
+  },
+  display: {
+    icon: '🖥️', label: 'Display',
+    desc: 'Choose where the fireworks render and how the layer enters and leaves the page.',
+    options: [
+      { id: 'mode', label: 'Mode', type: 'select', choices: [{label:'Fullscreen',value:'fullscreen'},{label:'Contained',value:'contained'}], updateMode: 'restart', apply: (c,v) => { c.mode=v; }, tooltip: 'Fullscreen covers the viewport; contained renders inside a supplied container' },
+      { id: 'placement', label: 'Placement', type: 'select', choices: [{label:'Overlay',value:'overlay'},{label:'Background',value:'background'}], updateMode: 'restart', apply: (c,v) => { c.placement=v; }, tooltip: 'Render over content or behind it' },
+      { id: 'clip', label: 'Clip to container', type: 'toggle', def: true, updateMode: 'restart', apply: (c,v) => { c.clip=v; }, tooltip: 'Keep contained effects inside their host element' },
+      { id: 'showFps', label: 'Show FPS', type: 'toggle', def: false, updateMode: 'live', apply: (c,v,fw) => { c.showFps=v; fw.setOptions({showFps:v}); }, tooltip: 'Display the live frames-per-second readout' },
+      { id: 'duration', label: 'Duration', type: 'number', min: 0, max: 60000, step: 500, def: 0, slider: true, unit: ' ms', updateMode: 'restart', apply: (c,v) => { c.duration=v; }, tooltip: '0 runs continuously; otherwise the show ends after this many milliseconds' },
+      { id: 'durationMode', label: 'End mode', type: 'select', choices: [{label:'Graceful',value:'graceful'},{label:'Immediate',value:'immediate'}], updateMode: 'live', apply: (c,v,fw) => { c.durationMode=v; fw.setOptions({durationMode:v}); }, tooltip: 'Graceful mode lets active shells finish before fading' },
+      { id: 'renderer.preferred', label: 'Renderer', type: 'select', choices: [{label:'Auto (recommended)',value:'auto'},{label:'WebGL 2',value:'webgl2'},{label:'Canvas 2D',value:'canvas2d'}], updateMode: 'restart', apply: (c,v) => { c.renderer=deepMerge(c.renderer||{},{preferred:v}); }, tooltip: 'Choose automatic rendering, WebGL 2, or Canvas 2D' }
+    ]
+  }
+};
+const SECTION_KEYS = Object.keys(SECTIONS);
+
+/* ---------- build quick-lookup maps ---------- */
+const OPTION_MAP = {};
+for (const sk of SECTION_KEYS) {
+  for (const o of SECTIONS[sk].options) {
+    o.section = sk;
+    OPTION_MAP[o.id] = o;
+  }
+}
+
+/* ---------- state ---------- */
+const CORE_CONFIG = {
+  autoStart: false, mode: 'fullscreen', placement: 'overlay',
+  clip: true, zIndex: 9999, duration: 0, durationMode: 'graceful', maxFinishTime: 5000,
+  sound: { enabled: false, volume: .3 }
+};
+
+const DEFAULT_CONFIG = deepMerge(deepMerge({}, CORE_CONFIG), PRESET_MAP.cinematic.config);
+
+const state = {
+  committedConfig: deepMerge({}, DEFAULT_CONFIG),
+  history: [],
+  historyIndex: -1,
+  startingPreset: 'cinematic',
+  startingConfig: null,
+  currentPreset: 'cinematic',
+  activeTab: 'guided',
+  guidedOption: null,
+  guidedValue: null,
+  isPreviewing: false,
+  // track which non-default options have been changed (for summary chips)
+  changes: new Map() // key -> {label, summary}
+};
+
+/* ---------- fireworks instance ---------- */
+let fw = null;
+const PREVIEW_EL = document.getElementById('preview-inner');
+
+function initFireworks(config) {
+  if (fw) { try { fw.destroy(); } catch(e) {} fw = null; }
+  const merged = deepMerge({
+    container: PREVIEW_EL,
+    mode: 'contained'
+  }, config);
+  merged.autoStart = true; // ensure autoStart survives deepMerge
+  fw = new GrandFireworks(merged);
+  return fw;
+}
+
+function restartFireworks(config) {
+  initFireworks(config);
+}
+
+function liveUpdate(partial) {
+  if (!fw) return;
+  try { fw.setOptions(partial); } catch(e) { /* ignore */ }
+}
+
+/* ---------- guided tab: get full config for a preset ---------- */
+function resolvePresetConfig(presetId) {
+  const p = PRESET_MAP[presetId];
+  if (!p) return deepMerge({}, DEFAULT_CONFIG);
+  return deepMerge(deepMerge({}, CORE_CONFIG), p.config);
+}
+
+/* ---------- get current effective config ---------- */
+function effectiveConfig() {
+  return state.isPreviewing ? state.draftConfig : state.committedConfig;
+}
+
+/* ---------- update preview from a config ---------- */
+function applyConfigToPreview(config, isRestart) {
+  const sectionId = state.activeTab === 'guided' && state.guidedOption
+    ? OPTION_MAP[state.guidedOption]?.section : null;
+  const opt = state.guidedOption ? OPTION_MAP[state.guidedOption] : null;
+  const mode = opt ? opt.updateMode : (isRestart ? 'restart' : 'live');
+
+  if (mode === 'restart') {
+    restartFireworks(config);
+  } else {
+    // For live updates, we need to be smarter
+    // Apply base config first, then selective updates
+    // Actually, setOptions() merges, so passing the whole config is fine
+    liveUpdate(config);
+  }
+}
+
+/* ===========================================================
+   UI Rendering
+   =========================================================== */
+
+/* ---------- preset bar ---------- */
+function renderPresets() {
+  const bar = document.getElementById('preset-bar');
+  bar.innerHTML = '';
+  for (const p of PRESET_DEFS) {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (p.id === state.currentPreset ? ' active' : '');
+    btn.dataset.preset = p.id;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', p.id === state.currentPreset ? 'true' : 'false');
+    btn.textContent = `${p.icon} ${p.label}`;
+    btn.addEventListener('click', () => selectPreset(p.id));
+    bar.appendChild(btn);
+  }
+}
+
+/* ---------- tab bar ---------- */
+function renderTabs() {
+  const bar = document.getElementById('tab-bar');
+  bar.innerHTML = '';
+  for (const sk of SECTION_KEYS) {
+    const sec = SECTIONS[sk];
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (sk === state.activeTab ? ' active' : '');
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', sk === state.activeTab ? 'true' : 'false');
+    btn.dataset.tab = sk;
+    btn.innerHTML = `<span class="tab-icon">${sec.icon}</span>${sec.label}`;
+    btn.addEventListener('click', () => switchTab(sk));
+    bar.appendChild(btn);
+  }
+}
+
+/* ---------- tab content ---------- */
+function renderTabContent() {
+  const pane = document.getElementById('tab-content');
+  pane.innerHTML = '';
+  for (const sk of SECTION_KEYS) {
+    const sec = SECTIONS[sk];
+    const panel = document.createElement('section');
+    panel.className = 'tab-panel' + (sk === state.activeTab ? ' active' : '');
+    panel.id = `panel-${sk}`;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-label', sec.label);
+
+    if (sk === 'guided') {
+      panel.appendChild(buildGuidedTab(sec));
+    } else {
+      panel.appendChild(buildCategoryTab(sec));
+    }
+    pane.appendChild(panel);
+  }
+}
+
+/* ---------- guided tab ---------- */
+function buildGuidedTab(sec) {
+  const frag = document.createDocumentFragment();
+  const desc = document.createElement('p');
+  desc.className = 'tab-desc';
+  desc.textContent = sec.desc;
+  frag.appendChild(desc);
+
+  const prompt = document.createElement('p');
+  prompt.className = 'guided-prompt';
+  prompt.textContent = 'What would you like to change?';
+  frag.appendChild(prompt);
+
+  const row = document.createElement('div');
+  row.className = 'guided-row';
+
+  // First dropdown: option select
+  const sel1 = document.createElement('select');
+  sel1.id = 'guided-select';
+  const blank = document.createElement('option');
+  blank.value = ''; blank.textContent = '— select —';
+  sel1.appendChild(blank);
+  for (const o of sec.options) {
+    const opt = document.createElement('option');
+    opt.value = o.id;
+    opt.textContent = o.label;
+    sel1.appendChild(opt);
+  }
+  sel1.addEventListener('change', () => onGuidedSelect(sel1.value));
+  row.appendChild(sel1);
+
+  // Second control: value select/toggle
+  const valWrap = document.createElement('div');
+  valWrap.id = 'guided-value-wrap';
+  valWrap.style.display = 'none';
+  row.appendChild(valWrap);
+
+  // Actions
+  const actions = document.createElement('div');
+  actions.className = 'guided-actions';
+  actions.id = 'guided-actions';
+  actions.style.display = 'none';
+
+  const keepBtn = document.createElement('button');
+  keepBtn.className = 'guided-btn keep';
+  keepBtn.id = 'guided-keep';
+  keepBtn.innerHTML = '<span class="btn-icon">✅</span> Keep';
+  keepBtn.addEventListener('click', keepGuidedChange);
+
+  const revertBtn = document.createElement('button');
+  revertBtn.className = 'guided-btn revert';
+  revertBtn.id = 'guided-revert';
+  revertBtn.innerHTML = '<span class="btn-icon">❌</span> Revert';
+  revertBtn.addEventListener('click', revertGuidedChange);
+
+  actions.appendChild(keepBtn);
+  actions.appendChild(revertBtn);
+  row.appendChild(actions);
+
+  frag.appendChild(row);
+
+  const hint = document.createElement('p');
+  hint.className = 'guided-hint';
+  hint.id = 'guided-hint';
+  frag.appendChild(hint);
+
+  return frag;
+}
+
+/* ---------- guided value controls ---------- */
+function getCurrentGuidedValue(opt) {
+  // Read current committed value for the option to pre-select it
+  if (opt.id === 'style') return state.committedConfig.baseStyle || 'cinematic';
+  if (opt.id === 'colorTheme') return state.committedConfig.colorTheme || 'default';
+  if (opt.id === 'fireworks') {
+    const r = getDeep(state.committedConfig, 'show.maxRockets');
+    const i = getDeep(state.committedConfig, 'show.launchInterval');
+    const pairs = { 2:1200, 4:900, 6:750, 10:550, 14:350 };
+    // find matching pair
+    const found = Object.entries(pairs).find(([rockets, interval]) =>
+      Number(rockets) === r && interval === i);
+    return found ? JSON.stringify({maxRockets:Number(found[0]),launchInterval:found[1]}) : null;
+  }
+  if (opt.id === 'density') {
+    const v = getDeep(state.committedConfig, 'show.maxParticles');
+    return v != null ? String(v) : null;
+  }
+  if (opt.id === 'launchSpeed') {
+    const v = getDeep(state.committedConfig, 'show.launchInterval');
+    return v != null ? String(v) : null;
+  }
+  if (opt.id === 'trails') {
+    const v = getDeep(state.committedConfig, 'visuals.trails');
+    return v != null ? JSON.stringify(v) : null;
+  }
+  if (opt.id === 'glow') {
+    const v = getDeep(state.committedConfig, 'visuals.bloom');
+    return v != null ? String(v) : null;
+  }
+  if (opt.id === 'stars') {
+    const v = getDeep(state.committedConfig, 'visuals.starChance');
+    return v != null ? String(v) : null;
+  }
+  if (opt.id === 'performance') {
+    const v = getDeep(state.committedConfig, 'performance.preset');
+    return v || null;
+  }
+  if (opt.id === 'finale') {
+    const v = getDeep(state.committedConfig, 'finale.enabled');
+    return v != null ? JSON.stringify(v) : null;
+  }
+  return null;
+}
+function buildGuidedValueControl(optionId) {
+  const opt = OPTION_MAP[optionId];
+  if (!opt) return null;
+  const wrap = document.getElementById('guided-value-wrap');
+  wrap.innerHTML = '';
+  wrap.style.display = '';
+
+  const currentVal = getCurrentGuidedValue(opt);
+
+  if (opt.type === 'toggle') {
+    const sel = document.createElement('select');
+    sel.id = 'guided-value';
+    const on = document.createElement('option'); on.value = 'true'; on.textContent = '✅ On';
+    const off = document.createElement('option'); off.value = 'false'; off.textContent = '❌ Off';
+    sel.appendChild(on); sel.appendChild(off);
+    sel.value = currentVal === 'true' ? 'true' : 'false';
+    sel.addEventListener('change', () => onGuidedValue(optionId, sel.value === 'true'));
+    wrap.appendChild(sel);
+  } else if (opt.type === 'select') {
+    const sel = document.createElement('select');
+    sel.id = 'guided-value';
+    for (const c of opt.choices) {
+      const o = document.createElement('option');
+      o.value = c.value;
+      o.textContent = c.label;
+      sel.appendChild(o);
+    }
+    if (currentVal != null) {
+      // Try exact match first, then try to find choice where the value matches
+      const match = opt.choices.find(c => c.value === currentVal);
+      if (match) sel.value = currentVal;
+    }
+    sel.addEventListener('change', () => onGuidedValue(optionId, sel.value));
+    wrap.appendChild(sel);
+  }
+}
+
+const SHELL_CATALOGUE = [
+  ['grand_peony','Grand Peony'],['imperial_chrysanthemum','Imperial Chrysanthemum'],
+  ['weeping_willow','Weeping Willow'],['royal_palm','Royal Palm'],
+  ['diamond_ring','Diamond Ring'],['crossette_supreme','Crossette Supreme'],
+  ['golden_brocade','Golden Brocade'],['dragon_fish','Dragon Fish'],
+  ['majestic_comet','Majestic Comet'],['cascading_horsetail','Cascading Horsetail'],
+  ['starburst','Starburst'],['glitter_nova','Glitter Nova'],
+  ['crown_jewel','Crown Jewel'],['thunder_clap','Thunder Clap'],
+  ['galactic_spiral','Galactic Spiral']
+];
+const CLASSIC_SHELLS = ['grand_peony','starburst','imperial_chrysanthemum'];
+
+function drawShellPreview(canvas,type) {
+  const x=canvas.getContext('2d'),w=180,h=124,cx=90,cy=55;
+  canvas.width=w;canvas.height=h;x.clearRect(0,0,w,h);
+  const colors=['#fff8c8','#ffd54f','#ff6ea8','#63d9ff','#9d7bff'];
+  x.lineCap='round';x.globalCompositeOperation='lighter';x.shadowBlur=8;
+  const stroke=(color,width=2)=>{x.strokeStyle=color;x.shadowColor=color;x.lineWidth=width};
+  const ray=(a,r1,r2,color,width=2)=>{stroke(color,width);x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke()};
+  if(type==='diamond_ring'){
+    stroke('#ffe27a',3);x.beginPath();for(let i=0;i<=8;i++){const a=-Math.PI/2+i*Math.PI/4,px=cx+Math.cos(a)*35,py=cy+Math.sin(a)*35;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  }else if(type==='galactic_spiral'){
+    for(let arm=0;arm<4;arm++){stroke(colors[arm+1],2);x.beginPath();for(let i=0;i<34;i++){const r=i*1.15,a=arm*Math.PI/2+i*.27,px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+  }else if(type==='weeping_willow'||type==='cascading_horsetail'||type==='golden_brocade'){
+    const count=type==='cascading_horsetail'?9:15;for(let i=0;i<count;i++){const a=-Math.PI*.92+i/(count-1)*Math.PI*.84,ex=cx+Math.cos(a)*42,ey=cy+Math.sin(a)*30;stroke(type==='golden_brocade'?'#ffd54f':'#ffe6a0',2);x.beginPath();x.moveTo(cx,cy);x.quadraticCurveTo(ex,ey,ex+(i-count/2)*1.2,104);x.stroke()}
+  }else if(type==='royal_palm'){
+    for(let i=0;i<9;i++){const a=-Math.PI*.95+i/8*Math.PI*.9;stroke(colors[i%colors.length],3);x.beginPath();x.moveTo(cx,cy);x.quadraticCurveTo(cx+Math.cos(a)*25,cy+Math.sin(a)*25,cx+Math.cos(a)*48,cy+Math.sin(a)*38+12);x.stroke()}
+  }else if(type==='crossette_supreme'){
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,ex=cx+Math.cos(a)*36,ey=cy+Math.sin(a)*36;ray(a,3,32,colors[i%colors.length],2);ray(a-.25,34,45,'#fff3bc',2);ray(a+.25,34,45,'#fff3bc',2)}
+  }else if(type==='dragon_fish'){
+    for(let i=0;i<7;i++){stroke(colors[(i+2)%colors.length],2);x.beginPath();for(let n=0;n<22;n++){const px=35+n*5,py=24+i*10+Math.sin(n*.65+i)*5;n?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+  }else if(type==='majestic_comet'){
+    stroke('#fff4b0',6);x.beginPath();x.moveTo(30,100);x.quadraticCurveTo(68,70,cx,cy);x.stroke();stroke('#ff9b42',2);for(let i=0;i<7;i++){x.beginPath();x.moveTo(25+i*4,104-i*2);x.lineTo(68+i*2,68);x.stroke()}
+  }else if(type==='thunder_clap'){
+    const g=x.createRadialGradient(cx,cy,1,cx,cy,43);g.addColorStop(0,'#fff');g.addColorStop(.18,'#fff9b0');g.addColorStop(.5,'rgba(255,170,60,.35)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(35,0,110,110);for(let i=0;i<16;i++)ray(i*Math.PI/8,12,46,'#fff4c2',3);
+  }else if(type==='crown_jewel'){
+    for(let i=0;i<11;i++)ray(-Math.PI*.9+i/10*Math.PI*.8,5,38+i%2*8,colors[i%colors.length],3);stroke('#ffd54f',3);x.beginPath();x.arc(cx,cy+24,28,Math.PI,Math.PI*2);x.stroke();
+  }else{
+    const count=type==='starburst'?12:type==='glitter_nova'?28:type==='imperial_chrysanthemum'?24:18;
+    for(let i=0;i<count;i++){const a=i/count*Math.PI*2,r=type==='starburst'?(i%2?30:48):32+(i%5)*3;ray(a,4,r,colors[i%colors.length],type==='starburst'?3:2)}
+    if(type==='glitter_nova')for(let i=0;i<24;i++){x.fillStyle=colors[i%colors.length];x.fillRect(24+(i*37)%132,12+(i*53)%88,2,2)}
+  }
+  x.globalCompositeOperation='source-over';x.shadowBlur=0;
+}
+
+function buildShellPicker(value,onChange) {
+  const chosen = new Set(value==='all'||!Array.isArray(value)?SHELL_CATALOGUE.map(s=>s[0]):value);
+  const root=document.createElement('div');root.className='shell-picker';
+  const actions=document.createElement('div');actions.className='shell-picker-actions';
+  const grid=document.createElement('div');grid.className='shell-picker-grid';
+  const update=()=>{
+    grid.querySelectorAll('.shell-card').forEach(card=>card.classList.toggle('selected',card.querySelector('input').checked));
+    const selected=[...grid.querySelectorAll('input:checked')].map(input=>input.value);
+    if(!selected.length){const first=grid.querySelector('input');first.checked=true;selected.push(first.value);grid.querySelector('.shell-card').classList.add('selected')}
+    onChange(selected);
+  };
+  [['Select all',SHELL_CATALOGUE.map(s=>s[0])],['Classic shells',CLASSIC_SHELLS]].forEach(([text,list])=>{
+    const button=document.createElement('button');button.type='button';button.textContent=text;
+    button.onclick=()=>{grid.querySelectorAll('input').forEach(input=>input.checked=list.includes(input.value));update()};actions.appendChild(button);
+  });
+  for(const [type,label] of SHELL_CATALOGUE){
+    const card=document.createElement('label');card.className='shell-card'+(chosen.has(type)?' selected':'');
+    const canvas=document.createElement('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',`${label} shell preview`);
+    const input=document.createElement('input');input.type='checkbox';input.value=type;input.checked=chosen.has(type);
+    const name=document.createElement('span');name.textContent=label;
+    input.onchange=update;card.append(canvas,input,name);grid.appendChild(card);drawShellPreview(canvas,type);
+  }
+  root.append(actions,grid);return root;
+}
+
+function normalizePickerColour(value) {
+  const hex = String(value || '').trim();
+  if (/^#[0-9a-f]{6}$/i.test(hex)) return hex.toUpperCase();
+  if (/^#[0-9a-f]{3}$/i.test(hex)) {
+    return `#${hex.slice(1).split('').map(character => character + character).join('')}`.toUpperCase();
+  }
+  return '#FFFFFF';
+}
+
+function buildColourPicker(option) {
+  const root = document.createElement('div');
+  root.className = 'color-picker-list';
+  const configured = getDeep(state.committedConfig, option.id);
+  let colours = (Array.isArray(configured) ? configured : option.def)
+    .map(normalizePickerColour);
+
+  const applyColours = () => {
+    colours = [...root.querySelectorAll('input[type=color]')].map(input =>
+      normalizePickerColour(input.value)
+    );
+    applyDirectOption(option.id, colours);
+  };
+
+  const render = () => {
+    root.innerHTML = '';
+    colours.forEach((colour, index) => {
+      const row = document.createElement('div');
+      row.className = 'color-picker-row';
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.value = colour;
+      picker.setAttribute('aria-label', `Text colour ${index + 1}`);
+      const hex = document.createElement('input');
+      hex.type = 'text';
+      hex.value = colour;
+      hex.maxLength = 7;
+      hex.setAttribute('aria-label', `Text colour ${index + 1} hex value`);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.title = 'Remove colour';
+      remove.disabled = colours.length === 1;
+
+      picker.addEventListener('input', () => {
+        hex.value = picker.value.toUpperCase();
+        applyColours();
+      });
+      hex.addEventListener('change', () => {
+        const normalized = normalizePickerColour(hex.value);
+        picker.value = normalized;
+        hex.value = normalized;
+        applyColours();
+      });
+      remove.addEventListener('click', () => {
+        colours.splice(index, 1);
+        render();
+        applyColours();
+      });
+      row.append(picker, hex, remove);
+      root.appendChild(row);
+    });
+
+    if (colours.length < 8) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'add-color-btn';
+      add.textContent = '+ Add colour';
+      add.addEventListener('click', () => {
+        colours.push('#FFFFFF');
+        render();
+        applyColours();
+      });
+      root.appendChild(add);
+    }
+  };
+
+  render();
+  return root;
+}
+
+function syncTextLaunchInputs(requestedCount) {
+  const host = document.getElementById('text-launch-lines');
+  if (!host) return;
+  const count = Math.max(1, Math.min(5, Math.round(Number(requestedCount) || 1)));
+  const previous = [...host.querySelectorAll('input')].map(input => input.value);
+  host.innerHTML = '';
+
+  for (let index = 0; index < count; index++) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'tab-text-input';
+    input.placeholder = `Text line ${index + 1}`;
+    input.value = previous[index] ?? (index === 0 ? '✨ Grand Fireworks!' : '');
+    input.setAttribute('aria-label', `Text firework line ${index + 1}`);
+    host.appendChild(input);
+  }
+}
+
+/* ---------- category tab ---------- */
+function buildCategoryTab(sec) {
+  const frag = document.createDocumentFragment();
+  const desc = document.createElement('p');
+  desc.className = 'tab-desc';
+  desc.textContent = sec.desc;
+  frag.appendChild(desc);
+
+  for (const o of sec.options) {
+    const row = document.createElement('div');
+    row.className = 'option-row';
+    if (o.type === 'shell-picker') row.classList.add('shell-picker-row');
+
+    const label = document.createElement('label');
+    label.htmlFor = `opt-${o.id}`;
+    label.textContent = o.label;
+    if (o.tooltip) label.title = o.tooltip;
+    row.appendChild(label);
+
+    const ctrl = document.createElement('div');
+    ctrl.className = 'opt-control';
+
+    if (o.type === 'toggle') {
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.id = `opt-${o.id}`;
+      cb.checked = getDeep(state.committedConfig, o.id) ?? o.def ?? false;
+      cb.addEventListener('change', () => applyDirectOption(o.id, cb.checked));
+      ctrl.appendChild(cb);
+    } else if (o.type === 'select') {
+      const sel = document.createElement('select');
+      sel.id = `opt-${o.id}`;
+      for (const c of o.choices) {
+        const opt = document.createElement('option');
+        opt.value = c.value;
+        opt.textContent = c.label;
+        sel.appendChild(opt);
+      }
+      sel.value = String(getDeep(state.committedConfig, o.id) ?? o.def ?? '');
+      sel.addEventListener('change', () => applyDirectOption(o.id, sel.value));
+      ctrl.appendChild(sel);
+    } else if (o.type === 'number') {
+      const inp = document.createElement('input');
+      inp.type = o.slider ? 'range' : 'number';
+      inp.id = `opt-${o.id}`;
+      inp.min = o.min; inp.max = o.max; inp.step = o.step;
+      const val = o.read ? o.read(state.committedConfig) : getDeep(state.committedConfig, o.id);
+      inp.value = val != null ? val : (o.def ?? '');
+      if (o.slider) {
+        ctrl.classList.add('slider-control');
+        const output = document.createElement('output');
+        const format = value => o.unit ? `${value}${o.unit}` : String(value);
+        output.textContent = format(inp.value);
+        inp.addEventListener('input', () => {
+          output.textContent = format(inp.value);
+          applyDirectOption(o.id, parseFloat(inp.value) || 0);
+        });
+        ctrl.append(inp, output);
+      } else {
+        inp.addEventListener('input', () => applyDirectOption(o.id, parseFloat(inp.value) || 0));
+        ctrl.appendChild(inp);
+      }
+    } else if (o.type === 'text') {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = `opt-${o.id}`;
+      inp.value = getDeep(state.committedConfig, o.id) ?? o.def ?? '';
+      inp.addEventListener('change', () => applyDirectOption(o.id, inp.value));
+      ctrl.appendChild(inp);
+    } else if (o.type === 'shell-picker') {
+      ctrl.appendChild(buildShellPicker(
+        getDeep(state.committedConfig, o.id) ?? 'all',
+        value => applyDirectOption(o.id, value)
+      ));
+    } else if (o.type === 'colors') {
+      ctrl.appendChild(buildColourPicker(o));
+    }
+
+    row.appendChild(ctrl);
+    frag.appendChild(row);
+  }
+  // Tab-specific action buttons
+  if (sec.icon === '🏆') {
+    // Finale tab: preview button
+    const act = document.createElement('div');
+    act.className = 'tab-action-row';
+    const btn = document.createElement('button');
+    btn.className = 'tab-action-btn';
+    btn.textContent = '🎬 Preview Show Stopper';
+    btn.addEventListener('click', () => { if (fw) try { fw.launchFinale(); } catch(e) {} });
+    act.appendChild(btn);
+    frag.appendChild(act);
+  }
+  if (sec.icon === '📝') {
+    // Match the launch inputs to the configured line count so each line can
+    // be composed deliberately instead of depending on automatic word-wrap.
+    const act = document.createElement('div');
+    act.className = 'tab-action-row';
+    const lines = document.createElement('div');
+    lines.className = 'tab-text-lines';
+    lines.id = 'text-launch-lines';
+    const btn = document.createElement('button');
+    btn.className = 'tab-action-btn secondary';
+    btn.textContent = '🚀 Launch Text';
+    btn.addEventListener('click', () => {
+      const txt = [...document.querySelectorAll('#text-launch-lines input')]
+        .map(input => input.value.trim())
+        .join('\n');
+      if (txt && fw) try { fw.launchText(txt); } catch(e) {}
+    });
+    act.appendChild(lines);
+    act.appendChild(btn);
+    frag.appendChild(act);
+    requestAnimationFrame(() =>
+      syncTextLaunchInputs(getDeep(state.committedConfig, 'textFirework.maxLines') ?? 3)
+    );
+  }
+  return frag;
+}
+
+/* ---------- config summary ---------- */
+function renderSummary() {
+  const el = document.getElementById('config-summary');
+  el.innerHTML = '';
+
+  // Preset chip
+  // Saved configurations can be custom or originate from an older version.
+  // Always show a safe custom chip instead of failing on an unknown preset ID.
+  const preset = PRESET_MAP[state.currentPreset] || PRESET_MAP.custom;
+  const chip = document.createElement('span');
+  chip.className = 'summary-chip preset-chip';
+  chip.textContent = `${preset.icon} ${preset.label}`;
+  el.appendChild(chip);
+
+  // Change chips
+  for (const [key, data] of state.changes) {
+    const chip = document.createElement('span');
+    chip.className = 'summary-chip';
+    chip.textContent = data.summary;
+    el.appendChild(chip);
+  }
+}
+
+/* ===========================================================
+   Actions
+   =========================================================== */
+
+function announce(msg) {
+  const ann = document.getElementById('live-announcer');
+  ann.textContent = '';
+  requestAnimationFrame(() => { ann.textContent = msg; });
+}
+
+function showToast(msg, duration) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._hide);
+  t._hide = setTimeout(() => t.classList.remove('show'), duration || 1800);
+}
+
+function selectPreset(id) {
+  const p = PRESET_MAP[id];
+  if (!p) return;
+  state.currentPreset = id;
+  state.startingPreset = id;
+  state.committedConfig = resolvePresetConfig(id);
+  state.history = [];
+  state.historyIndex = -1;
+  state.changes.clear();
+  state.isPreviewing = false;
+  state.guidedOption = null;
+  state.guidedValue = null;
+
+  restartFireworks(state.committedConfig);
+  renderPresets();
+  renderSummary();
+  switchTab('guided');
+  announce(`Preset: ${p.label}`);
+}
+
+function switchTab(tabId) {
+  if (!SECTIONS[tabId]) return;
+  state.activeTab = tabId;
+
+  // Update tab bar
+  $$('.tab-btn').forEach(b => {
+    const active = b.dataset.tab === tabId;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  // Update panels
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabId}`));
+
+  // Reset guided UI if switching away/back
+  if (tabId !== 'guided') {
+    resetGuidedRow();
+  } else {
+    resetGuidedRow();
+  }
+
+  // Rebuild summary when switching
+  renderSummary();
+}
+
+function onGuidedSelect(optionId) {
+  if (!optionId) {
+    resetGuidedRow();
+    return;
+  }
+  state.guidedOption = optionId;
+  state.isPreviewing = false;
+  state.guidedValue = null;
+
+  buildGuidedValueControl(optionId);
+  document.getElementById('guided-actions').style.display = 'none';
+  document.getElementById('guided-hint').textContent = OPTION_MAP[optionId]?.tooltip || '';
+}
+
+function onGuidedValue(optionId, value) {
+  state.guidedValue = value;
+  state.isPreviewing = true;
+
+  // Build draft: clone committed + apply change
+  const opt = OPTION_MAP[optionId];
+  state.draftConfig = deepMerge({}, state.committedConfig);
+  opt.apply(state.draftConfig, value, fw);
+
+  // Update preview
+  if (opt.updateMode === 'restart') {
+    restartFireworks(state.draftConfig);
+  } else {
+    liveUpdate(state.draftConfig);
+  }
+
+  document.getElementById('guided-actions').style.display = '';
+  document.getElementById('guided-keep').disabled = false;
+  document.getElementById('guided-revert').disabled = false;
+  announce(`Previewing: ${opt.summary ? opt.summary(value) : opt.label}`);
+}
+
+function keepGuidedChange() {
+  if (!state.isPreviewing || !state.guidedOption || state.guidedValue === null) return;
+
+  const opt = OPTION_MAP[state.guidedOption];
+  const value = state.guidedValue;
+
+  // Push current committed to history
+  state.history.push(deepMerge({}, state.committedConfig));
+  if (state.history.length > 20) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+
+  // Commit the draft
+  state.committedConfig = deepMerge({}, state.draftConfig);
+  state.isPreviewing = false;
+
+  // Record change for summary
+  const summary = opt.summary ? opt.summary(value) : `${opt.label}: ${value}`;
+  state.changes.set(state.guidedOption, { label: opt.label, summary });
+
+  renderSummary();
+  const hint = document.getElementById('guided-hint');
+  hint.textContent = `✅ Kept: ${summary}`;
+  announce(`Kept: ${summary}`);
+
+  // Reset guided row
+  resetGuidedRow();
+  // Rebuild category tabs to reflect new committed values
+  rebuildCategoryTabs();
+}
+
+function revertGuidedChange() {
+  if (!state.isPreviewing) return;
+
+  state.isPreviewing = false;
+  const opt = OPTION_MAP[state.guidedOption];
+
+  // Restore preview from committed
+  applyConfigToPreview(state.committedConfig, false);
+
+  document.getElementById('guided-hint').textContent = `↩ Reverted ${opt.label}`;
+  announce(`Reverted: ${opt.label}`);
+
+  resetGuidedRow();
+}
+
+function resetGuidedRow() {
+  state.guidedOption = null;
+  state.guidedValue = null;
+  state.isPreviewing = false;
+
+  const sel1 = document.getElementById('guided-select');
+  if (sel1) sel1.value = '';
+
+  const wrap = document.getElementById('guided-value-wrap');
+  if (wrap) { wrap.innerHTML = ''; wrap.style.display = 'none'; }
+
+  const acts = document.getElementById('guided-actions');
+  if (acts) acts.style.display = 'none';
+
+  const hint = document.getElementById('guided-hint');
+  if (hint) hint.textContent = '';
+}
+
+function applyDirectOption(optionId, value) {
+  const opt = OPTION_MAP[optionId];
+  if (!opt) return;
+
+  // Apply to committed config
+  opt.apply(state.committedConfig, value, fw);
+
+  // Update preview
+  if (opt.updateMode === 'restart') {
+    restartFireworks(state.committedConfig);
+  } else {
+    // For live updates, setOptions is already called inside apply
+    // But some applies call fw.setOptions, so this should already work
+  }
+
+  // Record change for summary
+  const summary = opt.summary ? opt.summary(value) : `${opt.label}: ${value}`;
+  state.changes.set(optionId, { label: opt.label, summary });
+  renderSummary();
+  announce(`Updated: ${opt.label}`);
+}
+
+function rebuildCategoryTabs() {
+  // Re-render tab panel content for non-guided tabs so controls show committed values
+  for (const sk of SECTION_KEYS) {
+    if (sk === 'guided') continue;
+    const panel = document.getElementById(`panel-${sk}`);
+    if (panel) {
+      const sec = SECTIONS[sk];
+      panel.innerHTML = '';
+      panel.appendChild(buildCategoryTab(sec));
+    }
+  }
+}
+
+function undo() {
+  if (state.history.length === 0) return;
+  const prev = state.history.pop();
+  state.historyIndex = state.history.length - 1;
+  state.committedConfig = prev;
+  state.isPreviewing = false;
+  resetGuidedRow();
+
+  // Rebuild changes from scratch (simplification: clear them)
+  state.changes.clear();
+  restartFireworks(state.committedConfig);
+  renderSummary();
+  rebuildCategoryTabs();
+  switchTab('guided');
+  announce('Undid last change');
+  showToast('↩ Undone');
+}
+
+function resetToStart() {
+  if (state.startingPreset === 'custom') {
+    state.committedConfig = deepMerge({}, state.startingConfig || state.committedConfig);
+    state.currentPreset = 'custom';
+    state.history = [];
+    state.historyIndex = -1;
+    state.changes.clear();
+    restartFireworks(state.committedConfig);
+    renderPresets();
+    renderSummary();
+    rebuildCategoryTabs();
+    switchTab('guided');
+    showToast('⟲ Reset to loaded custom configuration');
+    return;
+  }
+  selectPreset(state.startingPreset);
+  showToast(`⟲ Reset to ${PRESET_MAP[state.startingPreset].label}`);
+}
+
+function copyConfig() {
+  if (state.isPreviewing) {
+    showToast('⚠️ Keep or revert the previewed change first', 2500);
+    return;
+  }
+
+  // Build final config: committed + preset + core
+  const finalConfig = deepMerge(deepMerge({}, CORE_CONFIG), state.committedConfig);
+  // Drop only the container; a pasted snippet must not point at the builder's
+  // own preview element. mode and autoStart are left in place because a loaded
+  // config may legitimately have set them.
+  delete finalConfig.container;
+
+  const json = JSON.stringify(finalConfig, null, 2);
+  const code = `const fireworks = new GrandFireworks(${json});`;
+
+  navigator.clipboard.writeText(code).then(() => {
+    showToast('📋 Configuration copied!');
+    announce('Configuration copied to clipboard');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('📋 Configuration copied!');
+  });
+}
+
+/* ===========================================================
+   Initialization
+   =========================================================== */
+const STORAGE_KEY='gf_saved_configs';
+function getSavedConfigs(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{}}catch(e){return{}}}
+function saveConfig(nm){const t=nm.trim();if(!t)return false;const s=getSavedConfigs();s[t]=deepMerge({},state.committedConfig);localStorage.setItem(STORAGE_KEY,JSON.stringify(s));refreshSavedConfigs();return true;}
+function loadSavedConfig(nm){const s=getSavedConfigs();if(!s[nm])return false;const c=deepMerge(deepMerge({},CORE_CONFIG),s[nm]);state.currentPreset='custom';state.startingPreset='custom';state.startingConfig=deepMerge({},c);state.committedConfig=c;state.history=[];state.historyIndex=-1;state.changes.clear();state.isPreviewing=false;state.guidedOption=null;state.guidedValue=null;restartFireworks(state.committedConfig);renderPresets();renderSummary();rebuildCategoryTabs();switchTab('guided');document.getElementById('load-overlay').classList.add('hidden');announce('Loaded: '+nm);showToast('📂 Loaded "'+nm+'"');return true;}
+function deleteSavedConfig(nm){const s=getSavedConfigs();delete s[nm];localStorage.setItem(STORAGE_KEY,JSON.stringify(s));refreshSavedConfigs();}
+function refreshSavedConfigs(){const sel=document.getElementById('load-saved-select');if(!sel)return;const s=getSavedConfigs();const names=Object.keys(s).sort();sel.innerHTML='';if(names.length===0){sel.add(new Option('— No saved configs —',''));document.getElementById('load-saved-apply').disabled=true;document.getElementById('load-saved-del').disabled=true;}else{sel.add(new Option('— Select a config —',''));names.forEach(n=>sel.add(new Option(n,n)));document.getElementById('load-saved-apply').disabled=false;document.getElementById('load-saved-del').disabled=false;}sel.value='';}
+
+/* ===== Panel slide-in & toggle ===== */
+function dismissWizard() {
+  document.getElementById('wizard-overlay').classList.add('hidden');
+  document.getElementById('builder-drawer').classList.add('open');
+  document.getElementById('controls-toggle').classList.remove('visible');
+  document.getElementById('preview').classList.remove('fullscreen');
+}
+
+function enableWorkbenchDrag() {
+  const drawer = document.getElementById('builder-drawer');
+  const header = drawer.querySelector('.drawer-header');
+  let drag = null;
+  header.addEventListener('mousedown', event => {
+    if (event.target.closest('button')) return;
+    const rect = drawer.getBoundingClientRect();
+    drag = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    drawer.style.transition = 'none';
+    event.preventDefault();
+  });
+  document.addEventListener('mousemove', event => {
+    if (!drag) return;
+    const maxX = Math.max(0, window.innerWidth - drawer.offsetWidth);
+    const maxY = Math.max(0, window.innerHeight - drawer.offsetHeight);
+    drawer.style.left = `${Math.max(0, Math.min(maxX, event.clientX - drag.x))}px`;
+    drawer.style.top = `${Math.max(0, Math.min(maxY, event.clientY - drag.y))}px`;
+  });
+  document.addEventListener('mouseup', () => {
+    if (!drag) return;
+    drag = null;
+    drawer.style.transition = '';
+  });
+}
+
+function runPanelMorph(fromRect,toRect,duration=560) {
+  return new Promise(resolve => {
+    const canvas=document.getElementById('panel-morph-canvas');
+    const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});
+    if(!gl){resolve(false);return}
+    const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+    canvas.width=w;canvas.height=h;canvas.style.display='block';gl.viewport(0,0,w,h);
+    const vertex=`#version 300 es
+      void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}`;
+    const fragment=`#version 300 es
+      precision highp float;
+      uniform vec2 uResolution;
+      uniform vec4 uFrom;
+      uniform vec4 uTo;
+      uniform float uT;
+      out vec4 outColor;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      void main(){
+        vec2 p=gl_FragCoord.xy;
+        float e=uT*uT*(3.0-2.0*uT);
+        vec4 r=mix(uFrom,uTo,e);
+        vec2 c=r.xy+r.zw*.5;
+        vec2 q=abs(p-c)-r.zw*.5;
+        float d=length(max(q,0.0))+min(max(q.x,q.y),0.0);
+        float wave=sin(p.y*.055+uT*22.0)*5.0+sin(p.x*.035-uT*17.0)*3.0;
+        float grain=(hash(floor(p/5.0)+uT)-.5)*9.0;
+        float melt=sin(3.14159*uT)*(wave+grain);
+        float body=1.0-smoothstep(-2.0,5.0,d+melt);
+        float glow=(1.0-smoothstep(2.0,28.0,abs(d+melt)))*.5;
+        vec3 color=mix(vec3(.22,.34,1.0),vec3(1.0,.72,.18),clamp(p.y/uResolution.y+.15*sin(uT*6.28),0.0,1.0));
+        float flicker=.78+.22*sin(p.x*.08+p.y*.05+uT*38.0);
+        outColor=vec4(color*(body*1.15+glow)*flicker,(body*.7+glow*.55)*(1.0-abs(uT-.5)*.34));
+      }`;
+    const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader));return shader};
+    let program;
+    try{program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program))}
+    catch(error){canvas.style.display='none';resolve(false);return}
+    gl.useProgram(program);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    const rect=r=>new Float32Array([r.left*dpr,(innerHeight-r.bottom)*dpr,r.width*dpr,r.height*dpr]);
+    gl.uniform2f(gl.getUniformLocation(program,'uResolution'),w,h);
+    gl.uniform4fv(gl.getUniformLocation(program,'uFrom'),rect(fromRect));
+    gl.uniform4fv(gl.getUniformLocation(program,'uTo'),rect(toRect));
+    const t0=performance.now(),loc=gl.getUniformLocation(program,'uT');
+    const frame=now=>{const t=Math.min(1,(now-t0)/duration);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(loc,t);gl.drawArrays(gl.TRIANGLES,0,3);if(t<1)requestAnimationFrame(frame);else{canvas.style.display='none';gl.deleteProgram(program);resolve(true)}};
+    requestAnimationFrame(frame);
+  });
+}
+
+let lastPanelRect=null,panelTransitioning=false;
+async function minimizeControlsPanel() {
+  if(panelTransitioning)return;
+  const drawer = document.getElementById('builder-drawer');
+  const tog = document.getElementById('controls-toggle');
+  if(!drawer.classList.contains('open'))return;
+  panelTransitioning=true;lastPanelRect=drawer.getBoundingClientRect();
+  tog.style.display='inline-flex';tog.style.visibility='hidden';
+  const target=tog.getBoundingClientRect();tog.style.display='';tog.style.visibility='';
+  drawer.classList.add('panel-morphing');
+  const morphed=await runPanelMorph(lastPanelRect,target);
+  if(!morphed)await new Promise(resolve=>setTimeout(resolve,520));
+  drawer.classList.add('panel-minimized');
+  drawer.classList.remove('panel-morphing','open');
+  tog.classList.add('visible');
+  panelTransitioning=false;
+  setTimeout(() => {
+    if (fw) try {
+      fw.resizePending = true;
+    } catch(e) {}
+  }, 80);
+}
+
+async function restoreControlsPanel() {
+  if(panelTransitioning)return;
+  const drawer=document.getElementById('builder-drawer'),tog=document.getElementById('controls-toggle');
+  if(drawer.classList.contains('open'))return;
+  panelTransitioning=true;
+  const from=tog.getBoundingClientRect();
+  tog.classList.remove('visible');
+  drawer.classList.remove('panel-minimized');
+  drawer.classList.add('open','panel-restoring');
+  const target=lastPanelRect||drawer.getBoundingClientRect();
+  const morphed=await runPanelMorph(from,target,520);
+  if(!morphed)await new Promise(resolve=>setTimeout(resolve,500));
+  drawer.classList.remove('panel-restoring');
+  if(fw)fw.resizePending=true;
+  panelTransitioning=false;
+}
+
+function toggleControlsPanel() {
+  const drawer=document.getElementById('builder-drawer');
+  return drawer.classList.contains('open')?minimizeControlsPanel():restoreControlsPanel();
+}
+
+const studioQuery = new URLSearchParams(location.search);
+let studioMode = ['features','feature','feature-demo'].includes(studioQuery.get('mode')) ? 'features' : 'workbench';
+
+function applyStudioConfig(partial) {
+  state.committedConfig = deepMerge(state.committedConfig, partial);
+  if (fw) fw.setOptions(partial);
+  renderSummary();
+}
+
+function studioRow(label, control, value='') {
+  return `<label class="studio-feature-row"><span>${label}</span>${control}<span class="studio-feature-value">${value}</span></label>`;
+}
+
+function renderStudioFeature(name=document.getElementById('studio-feature-select').value) {
+  const host = document.getElementById('studio-feature-content');
+  const o = fw ? fw.getOptions() : effectiveConfig();
+  const card = (title, desc, body, actions) => `<section class="studio-feature-card"><h2>${title}</h2><p>${desc}</p>${body}<div class="studio-feature-actions">${actions}</div></section>`;
+  if (name === 'depth') {
+    host.innerHTML = card('Depth-staged horizon','Mix near and distant launches, then change the live camera view.',
+      studioRow('Zoom','<input id="studio-zoom" type="range" min=".1" max="4" step=".05" value="'+(o.visuals?.zoom||1)+'">','<output id="studio-zoom-v">'+(o.visuals?.zoom||1).toFixed?.(2)+'×</output>')+
+      studioRow('Horizon','<input id="studio-horizon" type="range" min=".5" max="20" step=".5" value="'+(o.show?.launchHorizon||1)+'">','<output id="studio-horizon-v">'+(o.show?.launchHorizon||1)+' sw</output>')+
+      studioRow('Shell scale','<input id="studio-shell-max" type="range" min=".5" max="2" step=".05" value="'+(o.show?.maxShellScale||1)+'">','<output id="studio-shell-max-v">'+(o.show?.maxShellScale||1)+'×</output>'),
+      '<button id="studio-depth-wide">Wide view</button><button id="studio-depth-reset">Reset view</button>');
+    const zoom=$('#studio-zoom'), horizon=$('#studio-horizon'), shell=$('#studio-shell-max');
+    zoom.oninput=()=>{const v=Number(zoom.value);$('#studio-zoom-v').value=v.toFixed(2)+'×';applyStudioConfig({visuals:{zoom:v}});fw.setZoom(v)};
+    horizon.oninput=()=>{const v=Number(horizon.value);$('#studio-horizon-v').value=v+' sw';applyStudioConfig({show:{launchHorizon:v}})};
+    shell.oninput=()=>{const v=Number(shell.value);$('#studio-shell-max-v').value=v.toFixed(2)+'×';applyStudioConfig({show:{minShellScale:.5,maxShellScale:v}})};
+    $('#studio-depth-wide').onclick=()=>{zoom.value=.5;zoom.dispatchEvent(new Event('input'));horizon.value=3;horizon.dispatchEvent(new Event('input'))};
+    $('#studio-depth-reset').onclick=()=>{zoom.value=1;zoom.dispatchEvent(new Event('input'));horizon.value=1;horizon.dispatchEvent(new Event('input'))};
+  } else if (name === 'shells') {
+    host.innerHTML = card('Shell showcase','Change show pressure and compare the full catalogue with traditional shell forms.',
+      studioRow('Intensity','<input id="studio-intensity" type="range" min=".2" max="3" step=".1" value="'+(o.show?.intensity||1)+'">','<output id="studio-intensity-v">'+(o.show?.intensity||1)+'×</output>')+
+      '<div id="studio-shell-picker"></div>',
+      '<button id="studio-launch-shell">Launch shell</button><button id="studio-clear">Clear</button>');
+    $('#studio-intensity').oninput=e=>{const v=Number(e.target.value);$('#studio-intensity-v').value=v.toFixed(1)+'×';applyStudioConfig({show:{intensity:v}})};
+    $('#studio-shell-picker').appendChild(buildShellPicker(o.show?.enabledTypes||'all',types=>applyStudioConfig({show:{enabledTypes:types}})));
+    $('#studio-launch-shell').onclick=()=>fw.launch();
+    $('#studio-clear').onclick=()=>fw.clear();
+  } else if (name === 'themes') {
+    host.innerHTML = card('Themes and styles','Switch the renderer look and colour system without rebuilding the preview.',
+      '<label class="studio-feature-row"><span>Style</span><select id="studio-style"><option>classic</option><option>oldSchool</option><option>thin</option><option>medium</option><option>cinematic</option><option>bold</option><option>spectacle</option><option>mixed</option></select><span></span></label>'+
+      '<label class="studio-feature-row"><span>Colours</span><select id="studio-theme"><option>default</option><option>iceBlue</option><option>emberRed</option><option>neonGreen</option><option>goldenSun</option><option>royalPurple</option><option>festival</option></select><span></span></label>',
+      '<button id="studio-theme-launch">Launch themed shell</button>');
+    $('#studio-style').value=o.baseStyle||'cinematic';$('#studio-theme').value=o.colorTheme||'default';
+    $('#studio-style').onchange=e=>{state.committedConfig.baseStyle=e.target.value;fw.setStyle(e.target.value);renderSummary()};
+    $('#studio-theme').onchange=e=>{state.committedConfig.colorTheme=e.target.value;fw.setColorTheme(e.target.value);renderSummary()};
+    $('#studio-theme-launch').onclick=()=>fw.launch();
+  } else if (name === 'text') {
+    host.innerHTML = card('Text fireworks','Send a live message into the same preview without stopping the show.',
+      '<label class="studio-feature-row"><span>Message</span><input id="studio-text" type="text" value="GRAND FIREWORKS"><span></span></label>'+
+      '<label class="studio-feature-row"><span>Render mode</span><select id="studio-text-mode"><option value="hybrid">Hybrid</option><option value="crisp">Crisp</option><option value="particles">Particles</option></select><span></span></label>',
+      '<button id="studio-fire-text">Launch text</button>');
+    $('#studio-fire-text').onclick=()=>fw.launchText($('#studio-text').value,{renderMode:$('#studio-text-mode').value,exclusive:false});
+  } else if (name === 'showstoppers') {
+    host.innerHTML = card('Show Stoppers','Launch either the compact staged finale or the deliberately dangerous branching demonstration.',
+      '<p>The Super Grand Finale does not stop the regular show. World Ender is manual only and remains clearly separated.</p>',
+      '<button id="studio-finale">Super Grand Finale</button><button id="studio-world-ender">World Ender</button>');
+    $('#studio-finale').onclick=()=>fw.launchFinale();
+    $('#studio-world-ender').onclick=()=>fw.launchWorldEnder({stopAfter:false,promotionChance:.02,maxChainDepth:2});
+  } else {
+    host.innerHTML = card('Sound staging','Tune the shared preview sound system.',
+      studioRow('Volume','<input id="studio-volume" type="range" min="0" max="1" step=".05" value="'+(o.sound?.volume??1)+'">','<output id="studio-volume-v">'+Math.round((o.sound?.volume??1)*100)+'%</output>')+
+      studioRow('Ambience','<input id="studio-ambience" type="range" min="0" max=".02" step=".001" value="'+(o.sound?.ambience??.005)+'">','<output id="studio-ambience-v">'+(o.sound?.ambience??.005)+'</output>'),
+      '<button id="studio-enable-sound">Enable sound and launch</button>');
+    $('#studio-volume').oninput=e=>{const v=Number(e.target.value);$('#studio-volume-v').value=Math.round(v*100)+'%';applyStudioConfig({sound:{volume:v}})};
+    $('#studio-ambience').oninput=e=>{const v=Number(e.target.value);$('#studio-ambience-v').value=v.toFixed(3);applyStudioConfig({sound:{ambience:v}})};
+    $('#studio-enable-sound').onclick=()=>{fw.enableSound();soundOn=true;$('#sound-btn').textContent='🔊 Sound';fw.launch()};
+  }
+}
+
+function switchStudioMode(mode, updateUrl=true) {
+  studioMode = mode === 'features' ? 'features' : 'workbench';
+  const featureMode = studioMode === 'features';
+  const drawer = document.getElementById('builder-drawer');
+  document.getElementById('workbench-panel').hidden = featureMode;
+  document.getElementById('feature-demo-panel').hidden = !featureMode;
+  drawer.classList.toggle('studio-mode-feature', featureMode);
+  drawer.querySelector('.drawer-header h1').textContent = featureMode ? '🔭 Feature Demo' : '🎆 Configuration Workbench';
+  document.title = featureMode ? 'Feature Demo — Grand Fireworks Studio' : 'Configuration Workbench — Grand Fireworks Studio';
+  document.getElementById('studio-mode-btn').textContent = featureMode ? '🎛 Config Workbench' : '🔭 Feature Demo';
+  if (featureMode) renderStudioFeature();
+  else { renderSummary(); rebuildCategoryTabs(); }
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', studioMode);
+    history.replaceState(null,'',url);
+  }
+}
+
+function init() {
+  renderPresets();renderTabs();renderTabContent();
+  enableWorkbenchDrag();
+  restartFireworks(state.committedConfig);
+
+  document.getElementById('play-btn').onclick=()=>{if(fw)try{fw.start();document.getElementById('play-btn').classList.remove('paused')}catch(e){}};
+  document.getElementById('pause-btn').onclick=()=>{if(fw)try{fw.pause();document.getElementById('play-btn').classList.add('paused')}catch(e){}};
+  document.getElementById('stop-btn').onclick=()=>{if(fw)try{fw.stop();document.getElementById('play-btn').classList.remove('paused')}catch(e){}};
+  document.getElementById('restart-btn').onclick=()=>{restartFireworks(effectiveConfig());showToast('↻ Restarted preview');};
+  document.getElementById('minimize-panel-btn').onclick=minimizeControlsPanel;
+  document.getElementById('studio-mode-btn').onclick=()=>switchStudioMode(studioMode==='features'?'workbench':'features');
+  document.getElementById('studio-feature-select').onchange=e=>renderStudioFeature(e.target.value);
+  document.getElementById('controls-toggle').onclick=toggleControlsPanel;
+  document.getElementById('save-btn').onclick=()=>{document.getElementById('save-overlay').classList.remove('hidden');document.getElementById('save-name-input').value='';document.getElementById('save-error').style.display='none';document.getElementById('save-name-input').focus();};
+  document.getElementById('save-confirm').onclick=()=>{const n=document.getElementById('save-name-input').value;if(!n.trim()){document.getElementById('save-error').style.display='block';return;}if(saveConfig(n)){document.getElementById('save-overlay').classList.add('hidden');showToast('💾 Saved "'+n+'"');}};
+  document.getElementById('save-cancel').onclick=()=>document.getElementById('save-overlay').classList.add('hidden');
+  document.getElementById('save-name-input').onkeydown=e=>{if(e.key==='Enter')document.getElementById('save-confirm').click();if(e.key==='Escape')document.getElementById('save-cancel').click();};
+  document.getElementById('load-btn').onclick=()=>{refreshSavedConfigs();document.getElementById('load-overlay').classList.remove('hidden');};
+  document.getElementById('load-saved-apply').onclick=()=>{const n=document.getElementById('load-saved-select').value;if(n)loadSavedConfig(n);};
+  document.getElementById('load-saved-del').onclick=()=>{const n=document.getElementById('load-saved-select').value;if(n&&confirm('Delete "'+n+'"?')){deleteSavedConfig(n);showToast('🗑️ Deleted "'+n+'"');}};
+  document.getElementById('load-saved-select').onchange=function(){document.getElementById('load-saved-apply').disabled=!this.value;document.getElementById('load-saved-del').disabled=!this.value;};
+  document.getElementById('copy-btn').onclick=copyConfig;
+  document.getElementById('load-apply').onclick=applyLoadedConfig;
+  document.getElementById('load-cancel').onclick=()=>{document.getElementById('load-overlay').classList.add('hidden');document.getElementById('load-error').style.display='none';};
+  document.getElementById('undo-btn').onclick=undo;
+  document.getElementById('reset-btn').onclick=resetToStart;
+  initWizard();
+  switchStudioMode(studioMode,false);
+  if(studioMode==='features') dismissWizard();
+  // Countdown timer
+  setInterval(updateCountdown, 500);
+  document.onkeydown=e=>{
+    if(e.key==='Escape'){
+      if(document.getElementById('builder-drawer').classList.contains('open')){toggleControlsPanel();return;}
+      if(!document.getElementById('save-overlay').classList.contains('hidden')){document.getElementById('save-overlay').classList.add('hidden');return;}
+      if(!document.getElementById('load-overlay').classList.contains('hidden')){document.getElementById('load-overlay').classList.add('hidden');document.getElementById('load-error').style.display='none';return;}
+      if(!document.getElementById('wizard-overlay').classList.contains('hidden')){dismissWizard();return;}
+      if(state.isPreviewing){revertGuidedChange();e.preventDefault();}
+    }
+  };
+  renderSummary();
+  refreshSavedConfigs();
+}
+
+function updateCountdown() {
+  const el = document.getElementById('countdown-timer');
+  if (!el) return;
+  if (!fw || !fw.getStats || !fw.options) { el.style.display = 'none'; return; }
+  try {
+    const s = fw.getStats();
+    let remaining = s.durationRemaining;
+    // If runtimeDuration not set but options.duration is, compute from elapsed
+    if (remaining == null && fw.options.duration > 0 && typeof fw.elapsed !== 'undefined') {
+      remaining = Math.max(0, fw.options.duration - fw.elapsed);
+    }
+    if (remaining != null && remaining > 0 && s.state === 'running') {
+      const sec = Math.ceil(remaining / 1000);
+      const m = Math.floor(sec / 60);
+      const secs = sec % 60;
+      el.textContent = `${m}:${String(secs).padStart(2, '0')}`;
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  } catch(e) { el.style.display = 'none'; }
+}
+
+let wizardData = { theme: 'default', style: 'medium', continuous: true, duration: 10000, finale: 'none', text: false, textMsg: '' };
+const WIZARD_THEMES = [
+  { label: '🌈 Default', value: 'default' },
+  { label: '❄️ Ice Blue', value: 'iceBlue' },
+  { label: '🔥 Ember Red', value: 'emberRed' },
+  { label: '💚 Neon Green', value: 'neonGreen' },
+  { label: '☀️ Golden Sun', value: 'goldenSun' },
+  { label: '👑 Royal Purple', value: 'royalPurple' },
+  { label: '🎉 Festival', value: 'festival' }
+];
+const WIZARD_STYLES = [
+  { label: '⚖️ Balanced', value: 'medium' },
+  { label: '🌙 Subtle', value: 'thin' },
+  { label: '🌙 Cinematic realism', value: 'cinematic' },
+  { label: '🕰️ Classic', value: 'classic' },
+  { label: '💪 Bold', value: 'bold' },
+  { label: '🎆 Spectacle', value: 'spectacle' },
+  { label: '📱 Mobile Friendly', value: 'mobile' }
+];
+
+function initWizard() {
+  // Delegated click handler for all wizard-option divs
+  document.querySelectorAll('.wizard-option').forEach(div => {
+    // Only add if not already handled (check if it has a dynamic click)
+    if (div._wizHandled) return;
+    div._wizHandled = true;
+    div.addEventListener('click', function(e) {
+      const input = this.querySelector('input[type="radio"]');
+      if (input) {
+        const name = input.name;
+        // Uncheck all radios with this name within this wizard step
+        const step = this.closest('.wizard-step') || this.closest('.wizard-box');
+        if (step) {
+          step.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = false; });
+          step.querySelectorAll('.wizard-option').forEach(el => el.classList.remove('selected'));
+        }
+        input.checked = true;
+        this.classList.add('selected');
+        // Trigger change event for radio toggles that depend on data-value
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  });
+
+  // Populate theme options
+  const themeBox = document.getElementById('wiz-theme-options');
+  WIZARD_THEMES.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'wizard-option' + (t.value === 'default' ? ' selected' : '');
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'wiz-theme'; input.value = t.value;
+    if (t.value === 'default') input.checked = true;
+    const label = document.createElement('label');
+    label.textContent = t.label;
+    div.prepend(input); div.append(label);
+    div.addEventListener('click', () => {
+      themeBox.querySelectorAll('.wizard-option').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      div.querySelector('input').checked = true;
+      // Live preview the theme
+      if (fw) try { fw.setColorTheme(t.value); } catch(e) {}
+    });
+    themeBox.appendChild(div);
+  });
+  // Populate style options
+  const styleBox = document.getElementById('wiz-style-options');
+  WIZARD_STYLES.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'wizard-option' + (s.value === 'medium' ? ' selected' : '');
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'wiz-style'; input.value = s.value;
+    if (s.value === 'medium') input.checked = true;
+    const label = document.createElement('label');
+    label.textContent = s.label;
+    div.prepend(input); div.append(label);
+    div.addEventListener('click', () => {
+      styleBox.querySelectorAll('.wizard-option').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      div.querySelector('input').checked = true;
+      // Live preview the style
+      if (fw) try {
+        const sid = s.value === 'mobile' ? 'medium' : s.value;
+        fw.setStyle(sid);
+      } catch(e) {}
+    });
+    styleBox.appendChild(div);
+  });
+
+  // Wire wizard navigation
+  function showStep(n) {
+    document.querySelectorAll('.wizard-step').forEach(el => el.classList.remove('active'));
+    document.getElementById(`wizard-step-${n}`).classList.add('active');
+  }
+
+  document.getElementById('wiz-start-btn').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-start"]:checked');
+    if (!sel) return;
+    const action = sel.closest('.wizard-option')?.dataset?.action;
+    if (action === 'walk') {
+      showStep(1);
+    } else if (action === 'skip') {
+      dismissWizard();
+    } else if (action === 'load') {
+      dismissWizard();
+      document.getElementById('load-overlay').classList.remove('hidden');
+    }
+  });
+
+  // Step 1: Theme
+  document.getElementById('wiz-back-1').addEventListener('click', () => showStep(0));
+  document.getElementById('wiz-next-1').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-theme"]:checked');
+    if (sel) wizardData.theme = sel.value;
+    showStep(2);
+  });
+
+  // Step 2: Style
+  document.getElementById('wiz-back-2').addEventListener('click', () => showStep(1));
+  document.getElementById('wiz-next-2').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-style"]:checked');
+    if (sel) wizardData.style = sel.value;
+    showStep(3);
+  });
+
+  // Step 3: Duration
+  document.getElementById('wiz-back-3').addEventListener('click', () => showStep(2));
+  document.querySelectorAll('input[name="wiz-duration"]').forEach(el => {
+    el.addEventListener('change', () => {
+      document.getElementById('wiz-duration-ms').style.display =
+        document.querySelector('input[name="wiz-duration"]:checked')?.closest('.wizard-option')?.dataset?.value === 'timed' ? 'block' : 'none';
+    });
+  });
+  document.getElementById('wiz-next-3').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-duration"]:checked');
+    if (sel) {
+      wizardData.continuous = sel.closest('.wizard-option')?.dataset?.value === 'continuous';
+      wizardData.duration = (parseInt(document.getElementById('wiz-dur-value')?.value) || 10) * 1000;
+    }
+    showStep(4);
+  });
+
+  // Step 4: Finale
+  document.getElementById('wiz-back-4').addEventListener('click', () => showStep(3));
+  document.getElementById('wiz-next-4').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-finale"]:checked');
+    if (sel) wizardData.finale = sel.closest('.wizard-option')?.dataset?.value || 'none';
+    showStep(5);
+  });
+
+  // Step 5: Text
+  document.getElementById('wiz-back-5').addEventListener('click', () => showStep(4));
+  document.querySelectorAll('input[name="wiz-text"]').forEach(el => {
+    el.addEventListener('change', () => {
+      document.getElementById('wiz-text-msg').style.display =
+        document.querySelector('input[name="wiz-text"]:checked')?.closest('.wizard-option')?.dataset?.value === 'true' ? 'block' : 'none';
+    });
+  });
+  document.getElementById('wiz-finish').addEventListener('click', () => {
+    const sel = document.querySelector('input[name="wiz-text"]:checked');
+    if (sel) {
+      wizardData.text = sel.closest('.wizard-option')?.dataset?.value === 'true';
+      wizardData.textMsg = document.getElementById('wiz-text-value')?.value || '';
+    }
+    // Apply wizard config
+    const wizardPresetId = {
+      medium: 'balanced',
+      oldSchool: 'classic',
+      thin: 'subtle',
+      cinematic: 'cinematic',
+      classic: 'classic',
+      bold: 'bold',
+      spectacle: 'spectacle',
+      mobile: 'mobile'
+    }[wizardData.style] || 'balanced';
+    const presetObj = PRESET_MAP[wizardPresetId];
+    const cfg = deepMerge(deepMerge({}, CORE_CONFIG), presetObj.config);
+    cfg.baseStyle = wizardData.style === 'mobile' ? 'medium' : wizardData.style;
+    cfg.colorTheme = wizardData.theme;
+    if (!wizardData.continuous) cfg.duration = wizardData.duration;
+    if (wizardData.finale !== 'none') cfg.finale = {
+      enabled: true,
+      type: wizardData.finale === 'world-ender' ? 'world-ender' : 'super-grand-finale',
+      triggers: ['stop', 'duration']
+    };
+    state.currentPreset = wizardData.style;
+    state.startingPreset = wizardData.style;
+    state.committedConfig = cfg;
+    state.history = []; state.historyIndex = -1; state.changes.clear();
+    state.isPreviewing = false; state.guidedOption = null; state.guidedValue = null;
+    restartFireworks(state.committedConfig);
+    renderPresets();
+    renderSummary();
+    switchTab('guided');
+    dismissWizard();
+    announce('Wizard setup complete');
+    showToast('✨ Setup complete!');
+    // Launch text if requested
+    if (wizardData.text && wizardData.textMsg && fw) {
+      setTimeout(() => { try { fw.launchText(wizardData.textMsg); } catch(e) {} }, 3000);
+    }
+  });
+}
+
+/* ===========================================================
+   Load Config
+   =========================================================== */
+// Accepts a config pasted in any of the shapes people actually produce: strict
+// JSON, the paste-ready statement the Copy button emits, or a JavaScript object
+// literal with unquoted keys, single quotes, trailing commas and comments. It is
+// parsed as text rather than evaluated, so a pasted config can never run code in
+// the page.
+function parseConfigText(text) {
+  let raw = String(text || '');
+  const start = raw.indexOf('{'), end = raw.lastIndexOf('}');
+  if (start === -1 || end <= start) throw new SyntaxError('No configuration object found');
+  raw = raw.slice(start, end + 1);
+
+  // JS-only literals that strict JSON has no equivalent for.
+  const literals = { Infinity: '1e999', NaN: 'null', undefined: 'null' };
+  let out = '', i = 0;
+  while (i < raw.length) {
+    const ch = raw[i], next = raw[i + 1];
+    // Comments are dropped.
+    if (ch === '/' && next === '/') { while (i < raw.length && raw[i] !== '\n') i++; continue; }
+    if (ch === '/' && next === '*') { i += 2; while (i < raw.length && !(raw[i] === '*' && raw[i + 1] === '/')) i++; i += 2; continue; }
+    // Strings: any quote style becomes a JSON string.
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const close = ch;
+      out += '"';
+      i++;
+      while (i < raw.length) {
+        const c = raw[i];
+        if (c === '\\') {
+          const esc = raw[i + 1];
+          if (esc === close) { out += close === '"' ? '\\"' : esc; i += 2; continue; }
+          // \' and \` are valid JS escapes but not JSON ones.
+          if (esc === "'" || esc === '`') { out += esc; i += 2; continue; }
+          out += c + (esc === undefined ? '' : esc); i += 2; continue;
+        }
+        if (c === close) { i++; break; }
+        out += c === '"' ? '\\"' : c;
+        i++;
+      }
+      out += '"';
+      continue;
+    }
+    // Bare words: an unquoted key becomes a quoted one, and JS-only literals are
+    // mapped. Nothing here touches string contents.
+    if (/[A-Za-z_$]/.test(ch)) {
+      let j = i;
+      while (j < raw.length && /[\w$]/.test(raw[j])) j++;
+      const word = raw.slice(i, j);
+      let k = j;
+      while (k < raw.length && /\s/.test(raw[k])) k++;
+      if (raw[k] === ':') out += '"' + word + '"';
+      else out += Object.prototype.hasOwnProperty.call(literals, word) ? literals[word] : word;
+      i = j;
+      continue;
+    }
+    // Trailing commas are legal in a JS literal but not in JSON.
+    if (ch === ',') {
+      let k = i + 1;
+      for (;;) {
+        while (k < raw.length && /\s/.test(raw[k])) k++;
+        if (raw[k] === '/' && raw[k + 1] === '/') { while (k < raw.length && raw[k] !== '\n') k++; continue; }
+        if (raw[k] === '/' && raw[k + 1] === '*') { k += 2; while (k < raw.length && !(raw[k] === '*' && raw[k + 1] === '/')) k++; k += 2; continue; }
+        break;
+      }
+      if (raw[k] !== '}' && raw[k] !== ']') out += ',';
+      i++;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  // Drop prototype-bearing keys so a pasted config cannot pollute Object.prototype
+  // when it is deep-merged into the builder state.
+  return JSON.parse(out, (key, value) =>
+    key === '__proto__' || key === 'constructor' || key === 'prototype' ? undefined : value);
+}
+function applyLoadedConfig() {
+  const ta = document.getElementById('load-textarea');
+  const err = document.getElementById('load-error');
+  err.style.display = 'none';
+  let parsed;
+  try {
+    parsed = parseConfigText(ta.value);
+  } catch(e) {
+    err.textContent = '⚠️ Could not read that configuration — ' + e.message;
+    err.style.display = 'block';
+    return;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    err.textContent = '⚠️ Please provide a valid configuration object.';
+    err.style.display = 'block';
+    return;
+  }
+  // Accept every top-level option the engine itself ships, read straight from
+  // GrandFireworks.DEFAULTS rather than a hardcoded copy. A duplicated list would
+  // silently start rejecting valid configs the moment a new option is added.
+  // `container` is allowed on top of that because the loader lets the caller
+  // supply one. The fallback only applies if the engine failed to load.
+  const known = (typeof GrandFireworks !== 'undefined' && GrandFireworks.DEFAULTS)
+    ? Object.keys(GrandFireworks.DEFAULTS)
+    : ['baseStyle','colorTheme','mode','placement','duration','visuals','show','performance','finale','worldEnder','textFirework','transition','background','sound','renderer','clip','zIndex','autoStart','durationMode','maxFinishTime','speedMultiplier','mixedStyles','showFps'];
+  const keys = Object.keys(parsed);
+  const unknown = keys.filter(k => !known.includes(k) && k !== 'container');
+  if (unknown.length > 0 && keys.length > 5) {
+    err.textContent = `⚠️ Unrecognised option${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')} — nothing was imported.`;
+    err.style.display = 'block';
+    return;
+  }
+  // Apply the loaded config
+  const merged = deepMerge(deepMerge({}, CORE_CONFIG), parsed);
+  state.currentPreset = 'custom';
+  state.startingPreset = 'custom';
+  state.startingConfig = deepMerge({}, merged);
+  state.committedConfig = merged;
+  state.history = []; state.historyIndex = -1; state.changes.clear();
+  state.isPreviewing = false; state.guidedOption = null; state.guidedValue = null;
+  restartFireworks(state.committedConfig);
+  renderPresets();
+  renderSummary();
+  rebuildCategoryTabs();
+  switchTab('guided');
+  document.getElementById('load-overlay').classList.add('hidden');
+  ta.value = '';
+  announce('Configuration loaded');
+  showToast('📂 Configuration loaded!');
+}
+init();
+let soundOn=false;document.querySelector('#sound-btn').addEventListener('click',event=>{soundOn=!soundOn;if(soundOn&&fw)fw.enableSound();else if(fw)fw.disableSound();event.currentTarget.textContent=soundOn?'🔊 Sound':'🔇 Sound';});
+</script>
+<script src="workbench-config-editor.js"></script></body></html>
